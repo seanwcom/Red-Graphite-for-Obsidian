@@ -39,6 +39,21 @@ test("README keeps the 2.0 migration warning and one local screenshot", async ()
   await access(resolve(projectRoot, images[0][1]));
 });
 
+test("QA matrix matches the pinned plugin manifests", async () => {
+  const { plugins } = JSON.parse(
+    await readFile(join(projectRoot, "qa", "community-plugins.json"), "utf8"),
+  );
+  const qa = await readFile(join(projectRoot, "docs", "QA.md"), "utf8");
+  const matrix = qa.split("## Plugin matrix")[1].split("\n## ")[0];
+  const rows = matrix.split(/\r?\n/)
+    .filter((line) => line.startsWith("| "))
+    .slice(2)
+    .map((line) => line.split("|").slice(1, 3).map((cell) => cell.trim()));
+  const expected = plugins.map(({ name, version, tag }) => [name, version ?? tag]);
+  assert.equal(new Set(plugins.map(({ id }) => id)).size, plugins.length);
+  assert.deepEqual(rows.sort(), expected.sort());
+});
+
 test("local Markdown links resolve", async () => {
   const files = await markdownFiles(projectRoot);
   const broken = [];

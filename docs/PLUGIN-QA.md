@@ -4,13 +4,27 @@ Use the dedicated `red-graphite-test-vault` only. Community plugins execute thir
 
 ## Install the pinned QA set
 
-The repository catalog in [`qa/community-plugins.json`](../qa/community-plugins.json) pins the approved plugin IDs, upstream repositories, and release tags. It covers every community plugin requested in open or closed repository issues, along with the broader regression set already under test. The installer downloads the three files Obsidian needs (`main.js`, `manifest.json`, and `styles.css`), verifies the manifest ID, records SHA-256 hashes in the vault lock file, and enables the installed IDs.
+The [catalog](../qa/community-plugins.json) pins the plugin IDs, repositories and release tags for the [installed matrix](./QA.md#plugin-matrix). When a release uses a different manifest version, the catalog records it separately. The installer checks the manifest ID and version, file sizes and any SHA-256 digests provided by GitHub. It requires `main.js` and `manifest.json` and includes `styles.css` when available. Calendar 1.5.10 ships without a separate stylesheet.
+
+Close the test vault before installing. Use the preservation flag when adding plugins to an existing baseline.
 
 ```powershell
-npm run qa:plugins -- 'C:\Users\seanwcom\dev\obsidian-notebooks\red-graphite-test-vault'
+npm run qa:plugins -- 'C:\Users\seanwcom\dev\obsidian-notebooks\red-graphite-test-vault' --preserve-existing
 ```
 
-Before opening the vault, turn off Restricted Mode in Obsidian's Community plugins settings, then refresh Obsidian's plugin list. The script intentionally refuses any vault whose folder name is not `red-graphite-test-vault`; on later runs, it preserves an exact pinned release and replaces only the three required assets when they differ from that release. If Obsidian does not load a plugin after that refresh, use its Installed plugins entry to reinstall it once and record the exception in the QA log. Copilot is installed only to test its local interface: do not add API keys, sign in, connect accounts, or run model-backed actions.
+The installer checks that the resolved vault directory is named `red-graphite-test-vault`. With `--preserve-existing`, it stops if an existing build differs. Omit the flag only for an intentional replacement. On success it enables the catalog IDs and writes hashes of the installed files to `.obsidian/qa-plugin-lock.json`. When reopening the test vault, check that Restricted Mode is off and the plugins appear under Community plugins.
+
+## Test vault content
+
+Open `QA/Plugin Test Index.md` for the 19 active test pages. The notes, sample repository and plugin settings live in the test vault. Reinstalling the plugins alone will not recreate these fixtures.
+
+- TaskNotes uses four task notes and `QA/Plugins/TaskNotes samples.base`. Open December 2026 in Schedule.
+- Git uses only `QA/Plugins/Git sample`, with no remote. Leave the modified and untracked files in place for the next pass.
+- QuickAdd has two capture choices that append to `QA/Plugins/Capture samples/QA inbox.md`.
+- Iconize and Omnisearch share the `Harbor atlas` folder. Search for `copperfinch` and move the selection between results. Check the accent stripe, match underline, excerpt and folder path.
+- Advanced Tables and Editing Toolbar have editable content on their own test pages. Undo edits after checking the controls.
+
+Use only the local interface for Copilot and Claudian. Keep accounts, provider credentials and model-backed actions out of the test vault.
 
 ## Manual visual pass
 

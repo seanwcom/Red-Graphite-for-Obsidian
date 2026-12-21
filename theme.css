@@ -1584,6 +1584,24 @@ div:has(+ .tw-w-full.tw-border.tw-border-solid):has([role=tab][id=tab-basic]) + 
   outline: none;
 }
 
+.omnisearch-modal .omnisearch-result.is-selected {
+  background-color: var(--background-modifier-active-hover);
+  box-shadow: inset 3px 0 var(--interactive-accent);
+  color: var(--text-normal);
+}
+.omnisearch-modal .omnisearch-result.is-selected:dir(rtl) {
+  box-shadow: inset -3px 0 var(--interactive-accent);
+}
+.omnisearch-modal .omnisearch-result.is-selected .omnisearch-result__body,
+.omnisearch-modal .omnisearch-result.is-selected .suggestion-highlight {
+  color: var(--text-normal);
+}
+.omnisearch-modal .omnisearch-result.is-selected .omnisearch-default-highlight {
+  text-decoration-color: var(--interactive-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
 /*
  * Style Settings 1.0.9
  *

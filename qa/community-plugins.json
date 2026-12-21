@@ -3,7 +3,7 @@
     {
       "id": "obsidian-style-settings",
       "name": "Style Settings",
-      "repository": "mgmeyers/obsidian-style-settings",
+      "repository": "community-archive/obsidian-style-settings",
       "tag": "1.0.9",
       "purpose": "Theme settings controls and palette previews"
     },
@@ -12,19 +12,20 @@
       "name": "Dataview",
       "repository": "blacksmithgu/obsidian-dataview",
       "tag": "0.5.70",
+      "version": "0.5.68",
       "purpose": "Generated lists, tables, inline fields, and query errors"
     },
     {
-      "id": "calendar-beta",
+      "id": "calendar",
       "name": "Calendar",
       "repository": "liamcain/obsidian-calendar-plugin",
-      "tag": "2.0.0-beta.2",
-      "purpose": "Legacy sidebar calendar compatibility"
+      "tag": "1.5.10",
+      "purpose": "Daily note navigation, day markers, and month grid"
     },
     {
       "id": "obsidian-kanban",
       "name": "Kanban",
-      "repository": "mgmeyers/obsidian-kanban",
+      "repository": "community-archive/obsidian-kanban",
       "tag": "2.0.51",
       "purpose": "Board view, cards, menus, and editor widgets"
     },
@@ -32,28 +33,28 @@
       "id": "templater-obsidian",
       "name": "Templater",
       "repository": "SilentVoid13/Templater",
-      "tag": "2.24.3",
+      "tag": "2.27.0",
       "purpose": "Template insertion, prompts, and generated note content"
     },
     {
       "id": "obsidian-tasks-plugin",
       "name": "Tasks",
       "repository": "obsidian-tasks-group/obsidian-tasks",
-      "tag": "8.3.0",
+      "tag": "8.7.0",
       "purpose": "Task query blocks, task states, and filters"
     },
     {
       "id": "obsidian-checklist-plugin",
       "name": "Checklist",
       "repository": "delashum/obsidian-checklist-plugin",
-      "tag": "2.2.14",
+      "tag": "3.1.0",
       "purpose": "Consolidated tagged task sidebar and source-note navigation"
     },
     {
       "id": "various-complements",
       "name": "Various Complements",
       "repository": "tadashi-aikawa/obsidian-various-complements-plugin",
-      "tag": "11.4.0",
+      "tag": "12.0.0",
       "purpose": "Editor completion suggestions, details, and icons"
     },
     {
@@ -67,8 +68,71 @@
       "id": "copilot",
       "name": "Copilot",
       "repository": "logancyang/obsidian-copilot",
-      "tag": "3.3.3",
+      "tag": "4.2.0",
       "purpose": "Assistant panel and settings shells without provider credentials"
+    },
+    {
+      "id": "realclaudian",
+      "name": "Claudian",
+      "repository": "YishenTu/claudian",
+      "tag": "2.3.62",
+      "purpose": "Assistant panel, composer, and settings without a provider"
+    },
+    {
+      "id": "obsidian-excalidraw-plugin",
+      "name": "Excalidraw",
+      "repository": "zsviczian/obsidian-excalidraw-plugin",
+      "tag": "2.30.1",
+      "purpose": "Drawing canvas, toolbars, and embedded drawings"
+    },
+    {
+      "id": "tasknotes",
+      "name": "TaskNotes",
+      "repository": "callumalpass/tasknotes",
+      "tag": "5.2.0",
+      "purpose": "Task cards, status columns, dates, and calendar in Bases"
+    },
+    {
+      "id": "obsidian-git",
+      "name": "Git",
+      "repository": "Vinzent03/obsidian-git",
+      "tag": "2.45.0",
+      "purpose": "Local change list, history, and diff colors"
+    },
+    {
+      "id": "table-editor-obsidian",
+      "name": "Advanced Tables",
+      "repository": "tgrosinger/advanced-tables-obsidian",
+      "tag": "0.23.2",
+      "purpose": "Table controls, alignment, and selected cells"
+    },
+    {
+      "id": "quickadd",
+      "name": "QuickAdd",
+      "repository": "chhoumann/quickadd",
+      "tag": "2.36.0",
+      "purpose": "Capture prompts and choice lists"
+    },
+    {
+      "id": "obsidian-icon-folder",
+      "name": "Iconize",
+      "repository": "FlorianWoelki/obsidian-iconize",
+      "tag": "2.14.7",
+      "purpose": "File and folder icons, picker, and selection states"
+    },
+    {
+      "id": "editing-toolbar",
+      "name": "Editing Toolbar",
+      "repository": "PKM-er/obsidian-editing-toolbar",
+      "tag": "4.1.16",
+      "purpose": "Editor toolbar buttons, menus, and formatting states"
+    },
+    {
+      "id": "omnisearch",
+      "name": "Omnisearch",
+      "repository": "scambier/obsidian-omnisearch",
+      "tag": "1.32.0",
+      "purpose": "Search highlights, matching snippets, and keyboard selection"
     }
   ]
 }

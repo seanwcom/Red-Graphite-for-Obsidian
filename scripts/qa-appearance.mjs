@@ -6,9 +6,9 @@ import { compileTheme } from "./build.mjs";
 
 // Optional browser QA against an actual Obsidian stylesheet. Supply an existing
 // Playwright installation and browser to avoid changing the build dependencies.
-const [appCssPath, playwrightPath, executablePath, screenshotDirectory, copilotCssPath] = process.argv.slice(2);
+const [appCssPath, playwrightPath, executablePath, screenshotDirectory, copilotCssPath, omnisearchCssPath] = process.argv.slice(2);
 if (!appCssPath) {
-  throw new Error("Usage: node scripts/qa-appearance.mjs <app.css> [Playwright module] [Chromium executable] [screenshot directory] [Copilot styles.css]");
+  throw new Error("Usage: node scripts/qa-appearance.mjs <app.css> [Playwright module] [Chromium executable] [screenshot directory] [Copilot styles.css] [Omnisearch styles.css]");
 }
 const appCss = await readFile(resolve(appCssPath), "utf8");
 const modes = ["theme-dark", "theme-dark red-graphite-dark-document", "theme-light"];
@@ -316,6 +316,55 @@ try {
       scenarios++;
     }
   }
+  if (omnisearchCssPath) {
+    const plugin = await page.addStyleTag({ content: await readFile(resolve(omnisearchCssPath), "utf8") });
+    await page.setViewportSize({ width: 760, height: 360 });
+    await page.evaluate(() => {
+      const match = '<span class="suggestion-highlight omnisearch-highlight omnisearch-default-highlight">copperfinch</span>';
+      const result = (title, excerpt) => `
+        <div class="suggestion-item omnisearch-result"><div>
+          <div class="omnisearch-result__title-container"><span class="omnisearch-result__title">
+            <span>${title}</span><span class="omnisearch-result__extension">.md</span>
+            <span class="omnisearch-result__counter">1 match</span></span></div>
+          <div class="omnisearch-result__folder-path"><span>QA/Plugins/Harbor atlas</span></div>
+          <div class="omnisearch-result__body">${excerpt}</div>
+        </div></div>`;
+      document.body.innerHTML = `
+        <div class="modal-container"><div class="omnisearch-modal prompt">
+          <div class="prompt-input-container"><input class="prompt-input" value="copperfinch"></div>
+          <div class="prompt-results">
+            ${result("North pier", `A ${match} perched on the last mooring post at sunrise.`)}
+            ${result("West dunes", `A single ${match} feather on the boardwalk.`)}
+          </div>
+        </div></div>
+        <div class="suggestion-item is-selected" id="plain-suggestion" hidden></div>`;
+    });
+    for (const pluginFirst of [false, true]) {
+      if (pluginFirst) await theme.evaluate((el, plugin) => plugin.after(el), plugin);
+      for (const mode of modes) {
+        await page.evaluate((mode) => { document.body.className = mode; }, mode);
+        for (const index of [0, 1]) {
+          await page.locator(".omnisearch-result").evaluateAll((rows, index) => {
+            rows.forEach((row, i) => row.classList.toggle("is-selected", i === index));
+          }, index);
+          const label = `${mode}, pluginFirst=${pluginFirst}, row=${index}`;
+          const selected = ".omnisearch-result.is-selected";
+          const bg = (await style(selected)).background;
+          for (const part of ["title", "extension", "counter", "folder-path", "body", "body .suggestion-highlight"]) {
+            const text = await style(`${selected} .omnisearch-result__${part}`);
+            const ratio = contrast(text.color, bg, text.opacity);
+            check(ratio >= 4.5, `Omnisearch ${part} contrast ${ratio.toFixed(2)}; ${label}`);
+          }
+          const other = await style(".omnisearch-result:not(.is-selected)");
+          check(bg !== other.background && bg !== (await style("#plain-suggestion")).background, `Omnisearch selection fill; ${label}`);
+          if (pluginFirst && index === 0) await preview(mode, "omnisearch");
+          scenarios++;
+        }
+      }
+    }
+    await plugin.evaluate((el) => el.remove());
+  }
+
   if (copilotCssPath) {
     // Copilot 4.2.0 uses aria-labelledby on the Lexical editor. Test both
     // stylesheet orders because the plugin can load before a theme refresh.

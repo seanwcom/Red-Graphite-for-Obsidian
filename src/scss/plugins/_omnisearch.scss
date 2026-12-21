@@ -1,0 +1,24 @@
+// Omnisearch 1.32.0 keeps paths, counts and excerpts on --text-muted
+// over the theme's solid accent selection. Use the prompt palette for
+// contrast and mark the selected row without moving the result text.
+.omnisearch-modal .omnisearch-result.is-selected {
+  background-color: var(--background-modifier-active-hover);
+  box-shadow: inset 3px 0 var(--interactive-accent);
+  color: var(--text-normal);
+
+  &:dir(rtl) {
+    box-shadow: inset -3px 0 var(--interactive-accent);
+  }
+
+  .omnisearch-result__body,
+  .suggestion-highlight {
+    color: var(--text-normal);
+  }
+
+  // Keep the optional underline clear of the matched letters.
+  .omnisearch-default-highlight {
+    text-decoration-color: var(--interactive-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+  }
+}

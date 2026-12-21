@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
-import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const catalogPath = join(projectRoot, "qa", "community-plugins.json");
-const requiredAssets = ["main.js", "manifest.json", "styles.css"];
+const requiredAssets = ["main.js", "manifest.json"];
 
 function usage() {
-  return "Usage: node scripts/install-qa-plugins.mjs <empty-test-vault-path>";
+  return "Usage: node scripts/install-qa-plugins.mjs <test-vault-path> [--preserve-existing]";
 }
 
 async function pathExists(path) {
@@ -40,19 +40,24 @@ async function downloadAsset(asset) {
   if (!response.ok) {
     throw new Error(`Download failed (${response.status}): ${asset.name}`);
   }
-  return Buffer.from(await response.arrayBuffer());
+  const contents = Buffer.from(await response.arrayBuffer());
+  if (contents.length !== asset.size || (asset.digest && asset.digest !== `sha256:${sha256(contents)}`)) {
+    throw new Error(`Release asset verification failed: ${asset.browser_download_url}`);
+  }
+  return contents;
 }
 
 function sha256(contents) {
   return createHash("sha256").update(contents).digest("hex");
 }
 
-async function main(vaultArgument) {
-  if (!vaultArgument) {
+async function main(vaultArgument, ...options) {
+  if (!vaultArgument || options.some((option) => option !== "--preserve-existing")) {
     throw new Error(usage());
   }
+  const preserveExisting = options.includes("--preserve-existing");
 
-  const vault = resolve(vaultArgument);
+  const vault = await realpath(resolve(vaultArgument));
   const obsidianDirectory = join(vault, ".obsidian");
   if (!(await pathExists(obsidianDirectory))) {
     throw new Error(`Not an initialized Obsidian vault: ${vault}`);
@@ -67,6 +72,7 @@ async function main(vaultArgument) {
   const installed = [];
 
   for (const plugin of catalog.plugins) {
+    if (!/^[a-z0-9-]+$/.test(plugin.id)) throw new Error(`Invalid plugin ID: ${plugin.id}`);
     const destination = join(pluginsDirectory, plugin.id);
     const release = await githubJson(
       `https://api.github.com/repos/${plugin.repository}/releases/tags/${plugin.tag}`,
@@ -76,40 +82,50 @@ async function main(vaultArgument) {
     if (missing.length) {
       throw new Error(`${plugin.id}@${plugin.tag} lacks: ${missing.join(", ")}`);
     }
+    const files = assets.has("styles.css") ? [...requiredAssets, "styles.css"] : requiredAssets;
 
     const alreadyInstalled = await pathExists(destination);
-    const downloaded = new Map();
-    for (const assetName of requiredAssets) {
-      downloaded.set(assetName, await downloadAsset(assets.get(assetName)));
-    }
+    const downloaded = new Map(
+      await Promise.all(files.map(async (name) => [name, await downloadAsset(assets.get(name))])),
+    );
     const downloadedManifest = JSON.parse(
       downloaded.get("manifest.json").toString("utf8"),
     );
-    if (downloadedManifest.id !== plugin.id) {
+    if (downloadedManifest.id !== plugin.id || downloadedManifest.version !== (plugin.version ?? plugin.tag)) {
       throw new Error(
-        `${plugin.id}@${plugin.tag} manifest ID mismatch: ${downloadedManifest.id}`,
+        `${plugin.id}@${plugin.tag} manifest mismatch: ${downloadedManifest.id}@${downloadedManifest.version}`,
       );
     }
 
     const hashes = {};
     let matchesPinnedRelease = alreadyInstalled;
     if (alreadyInstalled) {
-      for (const assetName of requiredAssets) {
+      for (const assetName of files) {
         const assetPath = join(destination, assetName);
         if (!(await pathExists(assetPath))) {
           throw new Error(`Incomplete existing plugin directory: ${destination}`);
         }
-        hashes[assetName] = sha256(await readFile(assetPath));
-        if (hashes[assetName] !== sha256(downloaded.get(assetName))) {
+        const local = await readFile(assetPath);
+        const upstream = downloaded.get(assetName);
+        hashes[assetName] = sha256(local);
+        // Obsidian can append this exact marker to scripts it installs.
+        // Compare the upstream bytes but lock the actual file on disk.
+        const marked = assetName === "main.js" &&
+          local.subarray(upstream.length).toString() === "\n/* nosourcemap */";
+        const contents = marked ? local.subarray(0, upstream.length) : local;
+        if (!contents.equals(upstream)) {
           matchesPinnedRelease = false;
         }
       }
     }
     if (!matchesPinnedRelease) {
+      if (alreadyInstalled && preserveExisting) {
+        throw new Error(`Preserving a different installed build: ${destination}`);
+      }
       if (!alreadyInstalled) {
         await mkdir(destination);
       }
-      for (const assetName of requiredAssets) {
+      for (const assetName of files) {
         const contents = downloaded.get(assetName);
         await writeFile(join(destination, assetName), contents);
         hashes[assetName] = sha256(contents);
@@ -152,7 +168,7 @@ async function main(vaultArgument) {
   console.log(`Enabled ${installed.length} QA plugins in ${vault}.`);
 }
 
-main(process.argv[2]).catch((error) => {
+main(...process.argv.slice(2)).catch((error) => {
   console.error(error.message);
   process.exitCode = 1;
 });

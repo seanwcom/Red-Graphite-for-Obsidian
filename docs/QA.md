@@ -83,11 +83,16 @@ This branch is a development snapshot for manual use in another vault. It is not
 - Scoped the existing compatibility rules to the row containing Basic next to the settings divider. The active tab uses the workspace indicator settings and retains a separate keyboard focus ring. The plugin still measures the wrappers and controls its overflow menu.
 - The browser fixture checks selection, hover, focus, divider color, text contrast and unrelated tabs in all three appearances and both stylesheet orders. Native keyboard navigation and the overflow menu still need a manual pass.
 
+## Omnisearch results — 2026-12-21
+
+- Omnisearch 1.32.0 uses muted text for excerpts, paths, extensions and match counts. On the theme's solid accent selection these measured 2.13:1 in Dark and 1.38:1 in Light. The selected row now uses the prompt's neutral palette, normal excerpt text and an inset accent stripe. Other prompts keep their existing selection treatment.
+- Chromium with Obsidian 1.15.1 and the installed Omnisearch stylesheet passed all 12 selection cases across three appearances, two stylesheet orders and two selected rows. All tested text met 4.5:1. The updated theme files match the test vault by SHA-256. Live confirmation of the changed row is pending.
+
 ## Test environment record
 
 | Item | Version or result |
 | --- | --- |
-| Windows Obsidian | 1.12.7 |
+| Windows Obsidian | 1.15.1 for Batch 1 setup, 1.12.7 for the original desktop pass |
 | Node / npm | 24.13.1 / 11.8.0 |
 | Red Graphite | 2.0.0 development build |
 | Automated build and contrast tests | Passing |
@@ -126,28 +131,37 @@ For a view that can be opened in more than one location, move the same view betw
 
 ## Plugin matrix
 
+The dedicated test vault has 19 installed and enabled plugins. Their manifest versions match the [catalog](../qa/community-plugins.json), the vault lockfile and `QA/Plugin Test Index.md`.
+
+**Batch 1 passed the desktop review on 2026-12-21.** The first seven rows are the retained plugins. Notebook Navigator was removed by preference after testing. The Omnisearch contrast fix followed the review. Center and sidebar columns track separate placement checks across all three appearances.
+
 Only add compatibility CSS when a failure prevents reading or operating the plugin and cannot be solved through Obsidian semantic variables.
 
 | Plugin | Version | Center | Sidebar | Notes |
 | --- | --- | --- | --- | --- |
-| Git | 2.38.1 | Pending | Pending | Uses semantic variables |
-| List Callouts | 1.2.9 | Pending | N/A | Body mode changes opacity only |
+| TaskNotes | 5.2.0 | Pending | Pending | Compare four tasks in table, list, board and calendar views. |
+| Git | 2.45.0 | Pending | Pending | Inspect local history, a diff and an untracked file in the isolated sample. |
+| Advanced Tables | 0.23.2 | Pending | Pending | Edit, align and sort the sample tables. |
+| QuickAdd | 2.36.0 | Pending | N/A | Choose a capture and check the local inbox. |
+| Iconize | 2.14.7 | Pending | Pending | Compare folder and note icons with a plain row in Files. |
+| Editing Toolbar | 4.1.16 | Pending | N/A | Format scratch text and check active buttons and menus. |
+| Omnisearch | 1.32.0 | Pending | Pending | Search for `copperfinch` and check keyboard selection and highlighted snippets. |
 | Style Settings | 1.0.9 | N/A | N/A | Control schema, group hierarchy, and section-reset palette previews verified |
-| BRAT | 2.0.4 | Pending | Pending | Uses semantic variables |
-| Claudian | 2.3.62 | Pending | Pending | Input focus CSS inspected for comparison. Light-center logo exception originally tested with 2.0.24. |
-| Dataview | 0.5.68 (release tag 0.5.70) | Pending | Pending | Verify issue #39 inline fields |
-| Various Complements | 11.4.0 | Pending | N/A | Verify issue #38 suggestion details |
-| Calendar | 2.0.0 (`calendar-beta`) | Pending | Pending | Legacy compatibility fixture; its upstream release is an old beta. Sources hover stays neutral and its active state uses the accent. |
-| Kanban | 2.0.51 | Pending | Pending | |
-| Checklist | 2.2.14 | Pending | Pending | Issue #15 historical sidebar task view. |
-| Copilot | 4.2.0 | Pending | Pending | Issue #33 historical UI-only test. Chat focus and settings tabs passed in isolated fixtures. Never add provider credentials. |
+| Dataview | 0.5.68 | Pending | Pending | Release tag 0.5.70. Verify issue #39 inline fields. |
+| Calendar | 1.5.10 | Pending | Pending | Check the month grid and day markers. The older Sources checks applied to calendar-beta. |
+| Kanban | 2.0.51 | Pending | Pending | Check boards, cards, menus and drag targets. |
+| Templater | 2.27.0 | Pending | N/A | QA template fixture and command-picker pass pending. |
+| Tasks | 8.7.0 | Pending | N/A | QA query, task-state, and error pass pending. |
+| Checklist | 3.1.0 | Pending | Pending | Issue #15 historical sidebar task view. |
+| Various Complements | 12.0.0 | Pending | N/A | Verify issue #38 suggestion details. |
 | Daily Stats | 1.0.4 | Pending | Pending | Issue #35 historical status-bar and right-sidebar view. |
-| Templater | 2.24.3 | Pending | N/A | QA template fixture and command-picker pass pending. |
-| Tasks | 8.3.0 | Pending | N/A | QA query, task-state, and error pass pending. |
+| Copilot | 4.2.0 | Pending | Pending | Issue #33 historical UI-only test. Chat focus and settings tabs passed in isolated fixtures. Never add provider credentials. |
+| Claudian | 2.3.62 | Pending | Pending | Input focus CSS inspected for comparison. Light-center logo exception originally tested with 2.0.24. |
+| Excalidraw | 2.30.1 | Pending | Pending | Compare the drawing tools and the embedded drawing. |
 
 Keep the pinned QA plugins installed in the dedicated test vault between theme changes. Do not update, add, disable, or remove a plugin during an ordinary theme pass; make any plugin-baseline change deliberately, record it here, and rerun the relevant fixture set. Do not alter plugin data or settings outside this vault.
 
-The reproducible first batch lives in the disposable test vault's `QA/Plugins/` folder. [`PLUGIN-QA.md`](./PLUGIN-QA.md) defines the guarded installer, version lockfile, and manual test procedure.
+Start at `QA/Plugin Test Index.md` in the test vault. [`PLUGIN-QA.md`](./PLUGIN-QA.md) explains which files the installer manages and how to run the manual checks.
 
 ## Reported regressions
 

@@ -35,6 +35,7 @@ Red Graphite's primary appearance has moved from Obsidian Light to Obsidian Dark
 - Markdown horizontal rules now follow Obsidian’s accent color in Reading view and Live Preview. Choose a separate color in **Style Settings → Red Graphite → Layout and spacing → Horizontal rules → Rule color**. Reset it to follow the current accent again.
 - Fixed the extra red outline in Copilot 4.2.0 Chat and Quick Chat. The existing outer border now highlights gently on focus, matching Claudian.
 - Copilot settings tabs now use a neutral divider and the workspace tab underline for selection. Fixed a styling conflict that could affect unrelated tabs while Copilot settings were open.
+- Selected Omnisearch results now use a neutral background with a slim accent stripe so excerpts, paths and match counts remain legible.
 
 ### Compatibility
 
