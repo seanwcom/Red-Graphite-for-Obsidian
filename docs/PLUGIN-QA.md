@@ -16,7 +16,9 @@ The installer checks that the resolved vault directory is named `red-graphite-te
 
 ## Test vault content
 
-Open `QA/Plugin Test Index.md` for the 19 active test pages. The notes, sample repository and plugin settings live in the test vault. Reinstalling the plugins alone will not recreate these fixtures.
+Open `QA/Plugin Test Index.md` for the 26 active test pages. The notes, sample repository and plugin settings live in the test vault. Reinstalling the plugins alone will not recreate these fixtures.
+
+### Batch 1
 
 - TaskNotes uses four task notes and `QA/Plugins/TaskNotes samples.base`. Open December 2026 in Schedule.
 - Git uses only `QA/Plugins/Git sample`, with no remote. Leave the modified and untracked files in place for the next pass.
@@ -24,9 +26,23 @@ Open `QA/Plugin Test Index.md` for the 19 active test pages. The notes, sample r
 - Iconize and Omnisearch share the `Harbor atlas` folder. Search for `copperfinch` and move the selection between results. Check the accent stripe, match underline, excerpt and folder path.
 - Advanced Tables and Editing Toolbar have editable content on their own test pages. Undo edits after checking the controls.
 
-Use only the local interface for Copilot and Claudian. Keep accounts, provider credentials and model-backed actions out of the test vault.
+### Batch 2
+
+The sample files in `QA/Plugins/Lantern watch/` follow one ferry crossing. Use the seven test notes in `QA/Plugins/` for the steps and expected results.
+
+- Outliner 4.16.6 draws its clickable guides only with Obsidian’s default theme. Under Red Graphite, use **Settings → Editor → Indentation guides** to check native guides. Test moving and folding branches with Outliner commands and restore the original order.
+- Advanced Canvas uses `Ferry crossing.canvas`. Inspect the three stops and the two live file cards, then undo any moves.
+- Admonition has open and closed fenced blocks with a native callout for comparison.
+- PDF++ uses `Harbor lights.pdf`. Both pages have text, an embedded highlight with a comment, a bookmark and a link to the other page. Use the scratch area for a temporary selection link.
+- Commander adds three desktop buttons. The compass opens the quick switcher, the page header opens in-note search and the status bar opens the command palette. The sample has no macros.
+- Hover Editor uses Page preview and the links between `Pier log` and `Dune log` to exercise nested windows.
+- Metadata Menu has four `watch_` presets for the two logs. Use the fields modal to edit them and the Dataview table to compare both notes. Restore the values listed on the test page.
+
+Only Outliner, Commander and Metadata Menu have custom Batch 2 settings. The fixtures require no accounts, scripts or external files.
 
 ## Manual visual pass
+
+Use only the local interface for Copilot and Claudian. Keep accounts, provider credentials and model-backed actions out of the test vault.
 
 For each fixture under `QA/Plugins/`, open the plugin's documented view or run the listed command. Test it in conventional Light, flagship Dark with a light document, and full-dark document mode. Test a central view and, where the plugin allows it, a left and right sidebar placement.
 

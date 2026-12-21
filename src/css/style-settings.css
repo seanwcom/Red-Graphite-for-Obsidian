@@ -578,6 +578,7 @@ settings:
   -
     id: red-graphite-list-layout
     title: Lists
+    description: Toggle indentation guides in Obsidian’s Editor settings. The guides follow the document palette.
     type: heading
     level: 3
     collapsed: true

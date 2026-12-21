@@ -283,6 +283,7 @@ Use this standalone table to check the result. Tables inside list items are not 
 - [ ] Links and tags are recognizable but not distracting.
 - [ ] Unresolved links stay readable and use a dashed underline rather than faded text.
 - [ ] Bullet and number indentation remains aligned at every level.
+- [ ] With **Settings → Editor → Indentation guides** enabled, nested lists have visible guides in Reading view and Live Preview. Place the caret in a nested item to check the stronger active guide.
 - [ ] Task checkboxes align with wrapped text.
 - [ ] Completed task text stays readable in the local document palette.
 - [ ] Quotes and callouts feel related but distinct.

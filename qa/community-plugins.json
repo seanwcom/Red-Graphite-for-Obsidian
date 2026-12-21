@@ -133,6 +133,55 @@
       "repository": "scambier/obsidian-omnisearch",
       "tag": "1.32.0",
       "purpose": "Search highlights, matching snippets, and keyboard selection"
+    },
+    {
+      "id": "obsidian-outliner",
+      "name": "Outliner",
+      "repository": "vslinko/obsidian-outliner",
+      "tag": "4.16.6",
+      "purpose": "Nested lists, folding, indentation guides and moving branches"
+    },
+    {
+      "id": "advanced-canvas",
+      "name": "Advanced Canvas",
+      "repository": "developer-mike/obsidian-advanced-canvas",
+      "tag": "7.1.4",
+      "purpose": "Canvas cards, edge labels, connection paths and editing controls"
+    },
+    {
+      "id": "obsidian-admonition",
+      "name": "Admonition",
+      "repository": "ebullient/obsidian-admonition",
+      "tag": "12.0.11",
+      "purpose": "Expanded and collapsed admonitions, titles and embedded Markdown"
+    },
+    {
+      "id": "pdf-plus",
+      "name": "PDF++",
+      "repository": "ryotaushio/obsidian-pdf-plus",
+      "tag": "0.40.31",
+      "purpose": "PDF selections, highlights, link menus and page navigation"
+    },
+    {
+      "id": "cmdr",
+      "name": "Commander",
+      "repository": "jsmorabito/obsidian-commander",
+      "tag": "0.7.3",
+      "purpose": "Custom ribbon, title bar and status bar controls"
+    },
+    {
+      "id": "obsidian-hover-editor",
+      "name": "Hover Editor",
+      "repository": "nothingislost/obsidian-hover-editor",
+      "tag": "0.11.31",
+      "purpose": "Floating note previews, editor controls and nested links"
+    },
+    {
+      "id": "metadata-menu",
+      "name": "Metadata Menu",
+      "repository": "mdelobelle/metadatamenu",
+      "tag": "0.8.12",
+      "purpose": "Field editors, choice lists and embedded property controls"
     }
   ]
 }

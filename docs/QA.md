@@ -88,6 +88,11 @@ This branch is a development snapshot for manual use in another vault. It is not
 - Omnisearch 1.32.0 uses muted text for excerpts, paths, extensions and match counts. On the theme's solid accent selection these measured 2.13:1 in Dark and 1.38:1 in Light. The selected row now uses the prompt's neutral palette, normal excerpt text and an inset accent stripe. Other prompts keep their existing selection treatment.
 - Chromium with Obsidian 1.15.1 and the installed Omnisearch stylesheet passed all 12 selection cases across three appearances, two stylesheet orders and two selected rows. All tested text met 4.5:1. The updated theme files match the test vault by SHA-256. Live confirmation of the changed row is pending.
 
+## Native indentation guides — 2026-12-21
+
+- Outliner 4.16.6 checks for the default theme before drawing its own clickable guides. Obsidian 1.15.1's native guides inherited translucent white from the dark frame. On the white document, both guide levels disappeared.
+- The browser fixture reproduced white on white in Reading view and Live Preview. It now checks visible guides and a stronger active editor guide in all three appearances. All 72 browser scenarios passed. Desktop review confirmed that guides are visible in the test vault’s Outliner checklist.
+
 ## Test environment record
 
 | Item | Version or result |
@@ -131,9 +136,11 @@ For a view that can be opened in more than one location, move the same view betw
 
 ## Plugin matrix
 
-The dedicated test vault has 19 installed and enabled plugins. Their manifest versions match the [catalog](../qa/community-plugins.json), the vault lockfile and `QA/Plugin Test Index.md`.
+The dedicated test vault has 26 installed and enabled plugins. Their manifest versions match the [catalog](../qa/community-plugins.json), the vault lockfile and `QA/Plugin Test Index.md`.
 
 **Batch 1 passed the desktop review on 2026-12-21.** The first seven rows are the retained plugins. Notebook Navigator was removed by preference after testing. The Omnisearch contrast fix followed the review. Center and sidebar columns track separate placement checks across all three appearances.
+
+**Batch 2 passed the desktop review on 2026-12-21.** The seven plugins from Outliner through Metadata Menu passed after the native indentation guide fix. To repeat the checks, start at `QA/Plugin Test Index.md` and follow the [fixture guide](./PLUGIN-QA.md#batch-2).
 
 Only add compatibility CSS when a failure prevents reading or operating the plugin and cannot be solved through Obsidian semantic variables.
 
@@ -146,6 +153,13 @@ Only add compatibility CSS when a failure prevents reading or operating the plug
 | Iconize | 2.14.7 | Pending | Pending | Compare folder and note icons with a plain row in Files. |
 | Editing Toolbar | 4.1.16 | Pending | N/A | Format scratch text and check active buttons and menus. |
 | Omnisearch | 1.32.0 | Pending | Pending | Search for `copperfinch` and check keyboard selection and highlighted snippets. |
+| Outliner | 4.16.6 | Pending | Pending | Fold and move the crossing checklist. Check native guide alignment, wrapped text and drop targets. Outliner’s clickable guides require the default theme. |
+| Advanced Canvas | 7.1.4 | Pending | Pending | Inspect the ferry board's dashed edges, labels, selection handles and file cards. |
+| Admonition | 12.0.11 | Pending | Pending | Compare two fenced blocks with a native callout, open and collapsed. |
+| PDF++ | 0.40.31 | Pending | Pending | Inspect two embedded highlights, text selection, menus, page links and search matches. |
+| Commander | 0.7.3 | Pending | N/A | Check the desktop ribbon, note header and status bar controls and tooltips. |
+| Hover Editor | 0.11.31 | Pending | Pending | Pin the pier preview, follow the dune link and move the floating editor over a sidebar. |
+| Metadata Menu | 0.8.12 | Pending | Pending | Check four field types in the modal and at the cursor. Verify changes in the Dataview table. |
 | Style Settings | 1.0.9 | N/A | N/A | Control schema, group hierarchy, and section-reset palette previews verified |
 | Dataview | 0.5.68 | Pending | Pending | Release tag 0.5.70. Verify issue #39 inline fields. |
 | Calendar | 1.5.10 | Pending | Pending | Check the month grid and day markers. The older Sources checks applied to calendar-beta. |

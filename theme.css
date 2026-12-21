@@ -835,6 +835,8 @@ body.theme-dark:not(.red-graphite-dark-document) .workspace-split.mod-root .work
   --graph-node-attachment: var(--color-yellow);
   --graph-node-unresolved: var(--text-faint);
   --graph-text: var(--text-normal);
+  --indentation-guide-color: color-mix(in srgb, var(--text-normal) 16%, transparent);
+  --indentation-guide-color-active: color-mix(in srgb, var(--text-normal) 40%, transparent);
 }
 
 body.theme-dark:not(.red-graphite-dark-document) {
@@ -2285,6 +2287,7 @@ settings:
   -
     id: red-graphite-list-layout
     title: Lists
+    description: Toggle indentation guides in Obsidian’s Editor settings. The guides follow the document palette.
     type: heading
     level: 3
     collapsed: true

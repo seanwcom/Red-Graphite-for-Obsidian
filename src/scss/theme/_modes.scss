@@ -88,6 +88,11 @@ body.theme-dark:not(.red-graphite-dark-document)
     "--red-graphite-document-light-color-s",
     "--red-graphite-document-light-color-l"
   );
+
+  // Obsidian resolves both guide colors to translucent white on the dark
+  // host. Recompute them from the light document's own foreground.
+  --indentation-guide-color: color-mix(in srgb, var(--text-normal) 16%, transparent);
+  --indentation-guide-color-active: color-mix(in srgb, var(--text-normal) 40%, transparent);
 }
 
 // The graph canvas reads these semantic colors from body, rather than its

@@ -46,8 +46,9 @@ try {
           <div class="workspace-tab-header is-active"><div class="workspace-tab-header-inner">Active note</div></div>
           <div class="workspace-tab-header" id="inactive"><div class="workspace-tab-header-inner">Other note</div></div>
         </div></div>
-        <div class="workspace-leaf-content"><div class="markdown-rendered">
+        <div class="workspace-leaf-content"><div class="markdown-rendered show-indentation-guide">
           <a class="internal-link is-unresolved">Unresolved note</a>
+          <ul><li>Parent<ul id="reading-indent"><li>Child</li></ul></li></ul>
           <ul><li class="task-list-item" data-task="x">Completed task</li></ul>
           ${["note", "tip", "warning", "danger", "quote", "example", "abstract"].map((type) => `<div class="callout" data-callout="${type}"><div class="callout-title"><div class="callout-icon"><svg class="svg-icon"></svg></div><div class="callout-title-inner">${type}</div></div><div class="callout-content">Callout content</div></div>`).join("")}
           <h4>Heading four</h4><h5>Heading five</h5><h6>Heading six</h6>
@@ -65,6 +66,7 @@ try {
           <div class="cm-line HyperMD-header HyperMD-header-3">Other heading</div>
           <div class="cm-line" id="h3-content">Other heading spacing stays native</div>
           <div class="cm-line HyperMD-hr hmd-inactive-line"><div class="hr"><hr></div></div>
+          <div class="cm-line HyperMD-list-line"><span class="cm-hmd-list-indent"><span class="cm-indent"></span><span class="cm-indent cm-active-indent"></span></span>Child</div>
         </div></div>
       </div></div>
       <div class="sidebar-toggle-button mod-right mod-secondary"><div class="clickable-icon">Toggle</div></div>
@@ -110,6 +112,23 @@ try {
     await page.evaluate((mode) => {
       document.body.className = `${mode} css-settings-manager`;
     }, mode);
+    // Composite the native translucent guide borders over the actual document.
+    const guides = await page.evaluate(() => {
+      const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const background = getComputedStyle(document.querySelector(".workspace-leaf-content")).backgroundColor;
+      return ["#reading-indent", ".cm-indent", ".cm-active-indent"].map((selector) => {
+        const border = getComputedStyle(document.querySelector(selector), "::before");
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, 1, 1);
+        const base = ctx.getImageData(0, 0, 1, 1).data[0];
+        ctx.fillStyle = border.borderInlineEndColor;
+        ctx.fillRect(0, 0, 1, 1);
+        const diff = ctx.getImageData(0, 0, 1, 1).data[0] - base;
+        return parseFloat(border.borderInlineEndWidth) > 0 ? diff : 0;
+      });
+    });
+    const [reading, editor, active] = guides.map((delta) => mode.includes("dark-document") ? delta : -delta);
+    check(reading > 0 && editor > 0 && active > editor, `Indentation guide visibility; ${mode}; ${guides}`);
     const checkRules = async (expected, state) => {
       for (const selector of [".markdown-rendered hr", ".is-live-preview hr"]) {
         const border = await page.locator(selector).evaluate((el) => getComputedStyle(el).borderTop);
