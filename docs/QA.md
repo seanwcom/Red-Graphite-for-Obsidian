@@ -57,6 +57,32 @@ This branch is a development snapshot for manual use in another vault. It is not
 - Native Mac confirmation of the new H2 spacing remains pending. The refreshed specimen includes immediate list, immediate paragraph, and existing-blank-line fixtures.
 - Validation: build, tracked-artifact check, all 12 Node tests, high-level npm audit (0 vulnerabilities), and `git diff --check` pass. Guarded deployment copied only `theme.css` and `manifest.json` to the configured local test vault; deployed bytes match the repository artifacts.
 
+## Windows startup, New tab and hover states — 2026-12-21
+
+- Chromium with the installed Obsidian 1.15.1 stylesheet reproduced the light window controls and status bar during Dark startup, dark shortcut badges on the light New tab page, and a gray window close X over red. The fixture checks the actual SVG fill, including when the window is unfocused.
+- The older development build at `fd61a9f` reproduced the dark inactive tab hover. The previous branch tip used the same shade for hover and rail. In the focused flagship fixture the deployed build now shows `#404040` text on `#ebebeb` against a `#f5f5f5` rail.
+- Passed 30 browser scenarios per stylesheet against 1.15.1 and the older saved reference. Each run covers 24 macOS combinations and six Windows appearance/focus combinations, including startup, workspace restoration and both right sidebar states. Only the newer stylesheet renders shortcut badges. Inspected Windows previews in all three modes.
+- Build, artifact check, all 12 Node tests and npm audit passed. The guarded deployer updated only the configured test vault. Both theme files match the repository by SHA-256. Native Obsidian startup and desktop appearance still need confirmation.
+
+## Markdown horizontal rules — 2026-12-21
+
+- Reproduced the [forum report](https://forum.obsidian.md/t/red-graphite-theme/46578/7) with the 1.0.5 dark palette. Before this change, the development build used faint neutral borders in both views. All 24 new color assertions failed against that build.
+- The current build passes the default, custom accent, override and reset checks in Reading view and Live Preview for all three appearances against both stylesheet references. The default rule has 3.12:1 contrast on the graphite document and 4.50:1 on white. Custom colors affect contrast.
+- An isolated Chromium fixture loaded the deployed CSS, Obsidian 1.15.1 styles and Style Settings 1.0.9’s schema parser and settings manager with in-memory storage. Both views retained the orange override after changing the native accent to blue and returned to blue on reset. H2 and interface dividers remained independent. Native Obsidian confirmation is pending.
+- All 60 browser scenarios, build, artifact check, 12 Node tests and npm audit passed. The test vault’s two deployed files match the repository by SHA-256.
+
+## Copilot chat focus — 2026-12-21
+
+- The test vault contains Copilot 4.2.0 and Claudian 2.3.62. Their installed versions differ from the previous QA record. This pass left plugin files, settings and the pinned catalog unchanged.
+- Copilot’s Lexical editor now uses `aria-labelledby`, so the old `aria-label` selector missed it. Loading the theme after Copilot recolored a transparent two-pixel outline via `:focus-visible`. Reproduced the reported inner accent frame in Chromium. Chat and Quick Chat now use the same neutral outer border token as Claudian. The legacy rule is scoped to Copilot views.
+- Using the installed Copilot stylesheet, 24 focus scenarios passed per Obsidian stylesheet reference across the two chat views, three appearances, sidebar click and central keyboard focus, and both stylesheet orders. Inspected the focused input in all three appearances. Native plugin confirmation is pending.
+
+## Copilot settings tabs — 2026-12-21
+
+- Copilot 4.2.0 wraps each settings tab to measure overflow, so the 3.3.3 direct-child selector missed the divider. It inherited the bright foreground color. The old body-wide rule also changed unrelated tabs when the Basic tab was present. Both failures reproduced in Chromium.
+- Scoped the existing compatibility rules to the row containing Basic next to the settings divider. The active tab uses the workspace indicator settings and retains a separate keyboard focus ring. The plugin still measures the wrappers and controls its overflow menu.
+- The browser fixture checks selection, hover, focus, divider color, text contrast and unrelated tabs in all three appearances and both stylesheet orders. Native keyboard navigation and the overflow menu still need a manual pass.
+
 ## Test environment record
 
 | Item | Version or result |
@@ -87,6 +113,8 @@ Test each row in conventional Light, flagship Dark, and Dark with **Use a dark c
 - [x] Settings and modal surfaces
 - [ ] Command palette, suggestions, context menus, and popovers
 - [ ] Split panes and stacked tabs
+- [ ] Windows startup with plugins loading, New tab shortcuts, inactive tab hover and window close hover, including right sidebar and window focus changes
+- [ ] Horizontal rules in Reading view and Live Preview with a custom accent, Rule color override and reset after changing the accent
 - [ ] macOS inactive-tab hover and right-sidebar corner at rest and on hover, with the right sidebar open/closed and window focused/unfocused (Obsidian 1.14.5)
 - [ ] macOS traffic-light backdrop with the left sidebar open/closed, including fullscreen, popout, and hidden-ribbon checks
 - [ ] Callout hues/tints, unresolved-link and completed-task contrast, H4–H6 distinction, and refreshed specimen list/table rendering (Obsidian 1.14.5)
@@ -106,13 +134,13 @@ Only add compatibility CSS when a failure prevents reading or operating the plug
 | List Callouts | 1.2.9 | Pending | N/A | Body mode changes opacity only |
 | Style Settings | 1.0.9 | N/A | N/A | Control schema, group hierarchy, and section-reset palette previews verified |
 | BRAT | 2.0.4 | Pending | Pending | Uses semantic variables |
-| Claudian | 2.0.24 | Pending | Pending | Light-center logo exception included |
+| Claudian | 2.3.62 | Pending | Pending | Input focus CSS inspected for comparison. Light-center logo exception originally tested with 2.0.24. |
 | Dataview | 0.5.68 (release tag 0.5.70) | Pending | Pending | Verify issue #39 inline fields |
 | Various Complements | 11.4.0 | Pending | N/A | Verify issue #38 suggestion details |
 | Calendar | 2.0.0 (`calendar-beta`) | Pending | Pending | Legacy compatibility fixture; its upstream release is an old beta. Sources hover stays neutral and its active state uses the accent. |
 | Kanban | 2.0.51 | Pending | Pending | |
 | Checklist | 2.2.14 | Pending | Pending | Issue #15 historical sidebar task view. |
-| Copilot | 3.3.3 | Pending | Pending | Issue #33 historical UI-only test; never add provider credentials. Custom settings tabs use a muted divider and inactive state. |
+| Copilot | 4.2.0 | Pending | Pending | Issue #33 historical UI-only test. Chat focus and settings tabs passed in isolated fixtures. Never add provider credentials. |
 | Daily Stats | 1.0.4 | Pending | Pending | Issue #35 historical status-bar and right-sidebar view. |
 | Templater | 2.24.3 | Pending | N/A | QA template fixture and command-picker pass pending. |
 | Tasks | 8.3.0 | Pending | N/A | QA query, task-state, and error pass pending. |

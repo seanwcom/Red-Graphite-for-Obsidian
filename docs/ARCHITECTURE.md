@@ -26,6 +26,8 @@ The configurable base tokens are:
 
 The Sass palette mixins derive Obsidian semantic variables for backgrounds, text, borders, interaction states, forms, metadata, code, and other surfaces. Obsidian's native Accent color remains the global accent. Theme component tokens such as the H1 color or active-tab indicator inherit that accent unless the user overrides them through Style Settings.
 
+Markdown horizontal rules bind Obsidian’s `--hr-color` on the rendered and editor `hr` elements. The rule color inherits `--interactive-accent` until Style Settings supplies an override. The picker default matches the shipped accent. Reset removes the saved override so the current native accent takes effect. Interface dividers keep the neutral border color.
+
 Do not revive the old inverted base-color scale or the legacy Red Graphite dark-mode colors.
 
 ## Source organization
@@ -53,7 +55,9 @@ Use documented Obsidian semantic variables wherever possible. When selectors are
 
 The window controls and status bar sit outside `.workspace`; the macOS right-sidebar toggle is fixed over the tab rail and can also inherit the host palette. In the flagship state, their palette follows whether the right sidebar is open so no isolated dark rectangle remains beside a light center. This currently requires a narrowly scoped `:has()` state selector and must be tested after Obsidian UI changes. Rebind the toggle's `--tab-container-background` locally because Obsidian assigns that token directly to the control.
 
-Obsidian 1.14.5 uses `--tab-inner-background-hover` for inactive tab hover. Rebind this semantic token at each palette boundary: an alias inherited from `body` has already resolved against the host palette and will not follow the light center's `--background-modifier-hover` automatically.
+Wait for central tabs and the end of `.app-container.mod-starting` before applying the light corner colors. During startup an absent right sidebar tells us nothing about the workspace palette. The Windows and Linux window close glyph inherits `currentColor` through an unclassed SVG, so set the foreground on the hovered close button and leave the error background to Obsidian.
+
+Obsidian 1.14.5 and later use `--tab-inner-background-hover` for inactive tab hover. Obsidian 1.15.1 uses `--hotkey-background` for New tab shortcuts. Both aliases resolve against the host palette when inherited from `body`. Rebind them locally. The normal light hover color already matches the flagship tab rail, so use the stronger interaction shade for inactive tab hover and shortcut badges. Older tab headers read `--background-modifier-hover` directly.
 
 The same rule applies to completed-task text and unresolved-link colors. Bind them to local muted text and the local accent respectively. Unresolved links retain full text opacity and use a dashed underline to communicate their state.
 

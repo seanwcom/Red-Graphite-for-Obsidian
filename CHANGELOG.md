@@ -30,6 +30,11 @@ Red Graphite's primary appearance has moved from Obsidian Light to Obsidian Dark
 - Distinguished H5 with a configurable italic style, normalized specimen list indentation, and moved its verification table outside the list for Live Preview.
 - Added an optional browser appearance regression check using a supplied Obsidian stylesheet.
 - Added a modest, configurable gap below H2 underlines before immediately following Live Preview content, while retaining existing blank lines and reading-view spacing.
+- Kept window controls and the loading message graphite during Dark startup. On Windows and Linux, the window close X turns white over its red hover background.
+- Made New tab keyboard shortcuts readable in the light workspace and gave inactive tabs a visible hover highlight with higher-contrast text.
+- Markdown horizontal rules now follow Obsidian’s accent color in Reading view and Live Preview. Choose a separate color in **Style Settings → Red Graphite → Layout and spacing → Horizontal rules → Rule color**. Reset it to follow the current accent again.
+- Fixed the extra red outline in Copilot 4.2.0 Chat and Quick Chat. The existing outer border now highlights gently on focus, matching Claudian.
+- Copilot settings tabs now use a neutral divider and the workspace tab underline for selection. Fixed a styling conflict that could affect unrelated tabs while Copilot settings were open.
 
 ### Compatibility
 

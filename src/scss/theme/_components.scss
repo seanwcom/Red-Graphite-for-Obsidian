@@ -62,6 +62,33 @@ body {
   color: var(--text-normal);
 }
 
+// New tab shortcuts inherit the host's resolved hotkey color in Obsidian
+// 1.15. Keep them distinct from both the document and the hovered button.
+.workspace-split.mod-root .empty-state {
+  --hotkey-background: var(--background-modifier-active-hover);
+}
+
+// The flagship rail already uses the ordinary light hover shade. Older
+// Obsidian versions read the modifier directly, newer ones use the tab alias.
+.workspace-split.mod-root .workspace-tab-header-container .workspace-tab-header:not(.is-active) {
+  --background-modifier-hover: var(--background-modifier-active-hover);
+  --tab-inner-background-hover: var(--background-modifier-hover);
+
+  @media (hover: hover) {
+    &:hover {
+      --tab-text-color: var(--text-normal);
+      --tab-text-color-focused: var(--text-normal);
+    }
+  }
+}
+
+@media (hover: hover) {
+  // The window X is a plain SVG using currentColor, outside .svg-icon.
+  :is(.mod-windows, .mod-linux) .titlebar-button.mod-close:hover {
+    color: var(--text-on-accent);
+  }
+}
+
 .workspace-tab-header.is-active {
   --icon-color: var(--interactive-accent);
 }
@@ -138,6 +165,13 @@ body:not(.is-phone) .community-item.is-selected .flair {
 .markdown-rendered h6,
 .markdown-source-view.mod-cm6 .cm-header-6 {
   color: var(--text-muted);
+}
+
+// Bind the color on Markdown rules only. Settings and other UI separators
+// continue to use the local palette's neutral border.
+.markdown-rendered hr,
+.markdown-source-view.mod-cm6 hr {
+  --hr-color: var(--red-graphite-horizontal-rule-color);
 }
 
 .markdown-rendered hr {

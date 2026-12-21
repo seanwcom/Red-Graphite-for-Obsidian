@@ -6,11 +6,12 @@ import { compileTheme } from "./build.mjs";
 
 // Optional browser QA against an actual Obsidian stylesheet. Supply an existing
 // Playwright installation and browser to avoid changing the build dependencies.
-const [appCssPath, playwrightPath, executablePath, screenshotDirectory] = process.argv.slice(2);
+const [appCssPath, playwrightPath, executablePath, screenshotDirectory, copilotCssPath] = process.argv.slice(2);
 if (!appCssPath) {
-  throw new Error("Usage: node scripts/qa-appearance.mjs <app.css> [Playwright module] [Chromium executable] [screenshot directory]");
+  throw new Error("Usage: node scripts/qa-appearance.mjs <app.css> [Playwright module] [Chromium executable] [screenshot directory] [Copilot styles.css]");
 }
 const appCss = await readFile(resolve(appCssPath), "utf8");
+const modes = ["theme-dark", "theme-dark red-graphite-dark-document", "theme-light"];
 // Obsidian 1.14.5 constructs the ribbon with only mod-primary; older builds
 // use only mod-left. Giving a fixture both classes hides incompatible selectors.
 const ribbonSideClass = appCss.includes(".workspace-ribbon.mod-primary")
@@ -38,7 +39,7 @@ const composite = (color, background, opacity) => `rgb(${channels(color).map(
 try {
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
   await page.setContent(`<body class="theme-dark mod-macos is-hidden-frameless is-focused">
-    <div class="workspace">
+    <div class="app-container"><div class="workspace">
       <div class="workspace-ribbon side-dock-ribbon ${ribbonSideClass}"></div>
       <div class="workspace-split mod-root"><div class="workspace-tabs mod-top mod-top-left-space mod-top-right-space">
         <div class="workspace-tab-header-container"><div class="workspace-tab-header-container-inner">
@@ -51,6 +52,7 @@ try {
           ${["note", "tip", "warning", "danger", "quote", "example", "abstract"].map((type) => `<div class="callout" data-callout="${type}"><div class="callout-title"><div class="callout-icon"><svg class="svg-icon"></svg></div><div class="callout-title-inner">${type}</div></div><div class="callout-content">Callout content</div></div>`).join("")}
           <h4>Heading four</h4><h5>Heading five</h5><h6>Heading six</h6>
           <h2 id="reading-h2">Reading heading</h2><ul><li>Reading content</li></ul>
+          <div class="el-hr"><hr></div>
         </div><div class="markdown-source-view mod-cm6 cm-s-obsidian is-live-preview">
           <span class="is-unresolved">Editor unresolved note</span><div class="HyperMD-task-line" data-task="x">Editor completed task</div>
           <div class="cm-line HyperMD-header HyperMD-header-2">Meetings</div>
@@ -62,12 +64,13 @@ try {
           <div class="cm-line" id="h2-after-blank">Content after an existing blank line</div>
           <div class="cm-line HyperMD-header HyperMD-header-3">Other heading</div>
           <div class="cm-line" id="h3-content">Other heading spacing stays native</div>
+          <div class="cm-line HyperMD-hr hmd-inactive-line"><div class="hr"><hr></div></div>
         </div></div>
       </div></div>
       <div class="sidebar-toggle-button mod-right mod-secondary"><div class="clickable-icon">Toggle</div></div>
-    </div></body>`);
+    </div></div></body>`);
   await page.addStyleTag({ content: appCss });
-  await page.addStyleTag({ content: await compileTheme() });
+  const theme = await page.addStyleTag({ content: await compileTheme() });
   const style = (selector, pseudo = null) => page.locator(selector).first().evaluate((el, pseudo) => {
     const s = getComputedStyle(el, pseudo);
     // Resolve any supported CSS color syntax to sRGB for contrast checks.
@@ -101,7 +104,36 @@ try {
       return pixels;
     }, { png: screenshot.toString("base64"), ribbonWidth, height });
   };
-  for (const mode of ["theme-dark", "theme-dark red-graphite-dark-document", "theme-light"]) {
+  for (const mode of modes) {
+    // Style Settings emits only saved overrides on body.css-settings-manager.
+    // Reset must pick up the current accent, including changes made while overridden.
+    await page.evaluate((mode) => {
+      document.body.className = `${mode} css-settings-manager`;
+    }, mode);
+    const checkRules = async (expected, state) => {
+      for (const selector of [".markdown-rendered hr", ".is-live-preview hr"]) {
+        const border = await page.locator(selector).evaluate((el) => getComputedStyle(el).borderTop);
+        check(border === `1px solid ${expected}`, `Horizontal rule ${state} in ${selector}; ${mode}; ${border}`);
+      }
+    };
+    const setAccent = (hue) => page.evaluate((hue) => {
+      document.body.style.setProperty("--accent-h", hue);
+      document.body.style.setProperty("--accent-s", "100%");
+      document.body.style.setProperty("--accent-l", "50%");
+    }, hue);
+    await checkRules("rgb(203, 76, 72)", "default");
+    await setAccent(210);
+    await checkRules("rgb(0, 128, 255)", "custom accent");
+    const override = await page.addStyleTag({
+      content: "body.css-settings-manager { --red-graphite-horizontal-rule-color: #f59e15; }",
+    });
+    await setAccent(270);
+    await checkRules("rgb(245, 158, 21)", "override");
+    await override.evaluate((el) => el.remove());
+    await checkRules("rgb(128, 0, 255)", "reset");
+    await page.evaluate(() => {
+      for (const key of ["--accent-h", "--accent-s", "--accent-l"]) document.body.style.removeProperty(key);
+    });
     for (const focused of [false, true]) {
       for (const left of [false, true]) {
         for (const right of [false, true]) {
@@ -186,6 +218,212 @@ try {
     }, state);
     const ribbon = await style(".workspace-ribbon", "::before");
     check(ribbon.width === ribbon.nativeRibbonWidth, `Traffic-light backdrop escaped its desktop macOS scope; ${state}`);
+  }
+
+  // Windows uses a plain SVG filled with currentColor, without .svg-icon.
+  await page.setViewportSize({ width: 800, height: 420 });
+  await page.evaluate(() => {
+    document.body.innerHTML = `
+      <div class="titlebar"><div class="titlebar-inner"><div class="titlebar-button-container mod-right">
+        <div class="titlebar-button mod-minimize">−</div>
+        <div class="titlebar-button mod-maximize">□</div>
+        <div class="titlebar-button mod-close"><svg width="12" height="12"><path fill="currentColor" d="M1 2L2 1L6 5L10 1L11 2L7 6L11 10L10 11L6 7L2 11L1 10L5 6Z"/></svg></div>
+      </div></div></div>
+      <div class="app-container"><div class="horizontal-main-container"><div class="workspace"></div></div>
+        <div class="status-bar"></div>
+      </div>`;
+  });
+  const workspace = page.locator(".workspace");
+  const preview = async (mode, state) => {
+    if (screenshotDirectory) {
+      await page.screenshot({ path: resolve(screenshotDirectory, `${mode.replaceAll(" ", "-")}-${state}.png`) });
+    }
+  };
+  for (const mode of modes) {
+    for (const focused of [false, true]) {
+      const label = `Windows ${mode}; focused=${focused}`;
+      await page.mouse.move(0, 200);
+      await page.evaluate(({ mode, focused }) => {
+        document.body.className = `${mode} mod-windows is-frameless is-hidden-frameless ${focused ? "is-focused" : ""}`;
+        document.querySelector(".workspace").replaceChildren();
+        document.querySelector(".status-bar").innerHTML = '<div class="status-bar-item mod-loading">Loading plugins…</div>';
+      }, { mode, focused });
+      const controls = ".titlebar-button-container.mod-right";
+      const host = (await style("body")).background;
+      const checkStartup = async () => {
+        for (const selector of [controls, ".status-bar"]) {
+          const item = await style(selector);
+          // Conventional Light has a slightly tinted frame around the white workspace.
+          const matchesFrame = mode === "theme-light" ? contrast(item.background, host) < 1.1 : item.background === host;
+          check(matchesFrame, `Startup patch at ${selector}; ${label}; ${item.background} vs ${host}`);
+          check(contrast(item.color, item.background) >= 4.5, `Startup contrast at ${selector}; ${label}`);
+        }
+      };
+      await checkStartup();
+      await page.evaluate(() => document.querySelector(".app-container").classList.add("mod-starting"));
+      await checkStartup();
+      if (focused) await preview(mode, "startup");
+      await workspace.evaluate((el) => {
+        el.innerHTML = `<div class="workspace-split mod-root"><div class="workspace-tabs mod-top mod-top-right-space mod-active" style="width:100%">
+          <div class="workspace-tab-header-container"><div class="workspace-tab-header-container-inner">
+            <div class="workspace-tab-header is-active"><div class="workspace-tab-header-inner"><div class="workspace-tab-header-inner-title">New tab</div></div></div>
+            <div class="workspace-tab-header" id="other"><div class="workspace-tab-header-inner"><div class="workspace-tab-header-inner-title">Other note</div><div class="workspace-tab-header-inner-close-button">×</div></div></div>
+          </div></div>
+          <div class="workspace-leaf-content" data-type="empty"><div class="empty-state"><div class="empty-state-container"><div class="empty-state-action-list">
+            <button class="text-icon-button mod-pill empty-state-action"><span class="text-button-label">New note</span><span class="empty-state-hotkey">Ctrl + N</span></button>
+            <button class="text-icon-button mod-pill empty-state-action"><span class="text-button-label">Go to file</span><span class="empty-state-hotkey">Ctrl + O</span></button>
+          </div></div></div></div>
+        </div></div>`;
+      });
+      // The workspace can exist before plugin startup finishes.
+      await checkStartup();
+      await page.evaluate(() => {
+        document.querySelector(".app-container").classList.remove("mod-starting");
+        document.querySelector(".status-bar").textContent = "0 words";
+      });
+      const rail = (await style(".workspace-tab-header-container")).background;
+      const documentBackground = (await style(".empty-state")).background;
+      if (mode === "theme-dark") {
+        check((await style(controls)).background === rail, `Loaded controls differ from rail; ${label}`);
+        check((await style(".status-bar")).background === documentBackground, `Loaded status differs from document; ${label}`);
+      }
+      if (appCss.includes(".empty-state-hotkey")) {
+        for (const hovered of [false, true]) {
+          if (hovered) await page.locator(".empty-state-action").first().hover();
+          const key = await style(".empty-state-hotkey");
+          check(contrast(key.color, key.background) >= 4.5, `New tab shortcut contrast; ${label}; hovered=${hovered}`);
+        }
+      }
+      await page.locator("#other").hover();
+      const tab = await style("#other .workspace-tab-header-inner");
+      check(tab.background !== rail && tab.background !== "rgba(0, 0, 0, 0)", `Invisible tab hover; ${label}`);
+      const title = await style("#other .workspace-tab-header-inner-title");
+      check(contrast(title.color, tab.background) >= 4.5, `Tab hover contrast; ${label}`);
+      if (focused) await preview(mode, "tab");
+      for (const right of [false, true]) {
+        await workspace.evaluate((el, right) => el.classList.toggle("is-right-sidedock-open", right), right);
+        if (right && mode === "theme-dark") {
+          check((await style(controls)).background === host, `Open sidebar controls differ from frame; ${label}`);
+          check((await style(".status-bar")).background === host, `Open sidebar status differs from frame; ${label}`);
+        }
+        await page.locator(".titlebar-button.mod-close").hover();
+        const close = await style(".titlebar-button.mod-close");
+        const fill = await page.locator(".mod-close path").evaluate((el) => getComputedStyle(el).fill);
+        check(fill === "rgb(255, 255, 255)" && contrast(fill, close.background) >= 3, `Window close hover; ${label}; right=${right}`);
+        if (focused && !right) await preview(mode, "close");
+      }
+      await workspace.evaluate((el) => el.classList.remove("is-right-sidedock-open"));
+      scenarios++;
+    }
+  }
+  if (copilotCssPath) {
+    // Copilot 4.2.0 uses aria-labelledby on the Lexical editor. Test both
+    // stylesheet orders because the plugin can load before a theme refresh.
+    const plugin = await page.addStyleTag({ content: await readFile(resolve(copilotCssPath), "utf8") });
+    await page.setViewportSize({ width: 540, height: 136 });
+    await page.evaluate(() => {
+      document.body.innerHTML = `
+        <div class="workspace-split"><div class="workspace-tabs" style="width:100%">
+          <div class="workspace-leaf-content" tabindex="-1" style="padding:16px">
+            <div class="tw-flex tw-w-full tw-flex-col tw-gap-0.5 tw-rounded-md tw-border tw-border-solid tw-border-border tw-px-1 tw-pb-1 tw-pt-2 tw-@container/chat-input">
+              <div class="tw-relative">
+                <span id="chat-label" class="tw-sr-only">Chat input</span>
+                <div contenteditable="true" role="textbox" aria-labelledby="chat-label" data-lexical-editor="true"
+                  class="tw-max-h-60 tw-min-h-[60px] tw-w-full tw-resize-none tw-overflow-y-auto tw-rounded-md tw-border-none tw-bg-transparent tw-px-2 tw-text-sm tw-text-normal tw-outline-none focus-visible:tw-ring-0">Ask anything</div>
+              </div>
+              <div class="tw-text-sm tw-text-muted tw-px-2">+　 Model</div>
+            </div>
+          </div>
+        </div></div>`;
+    });
+    const editor = page.getByRole("textbox", { name: "Chat input" });
+    for (const pluginFirst of [false, true]) {
+      if (pluginFirst) await theme.evaluate((el, plugin) => plugin.after(el), plugin);
+      for (const mode of modes) {
+        for (const center of [false, true]) {
+          for (const view of ["copilot-agent-chat-view", "copilot-chat-view"]) {
+            await page.evaluate(({ mode, center, view }) => {
+              document.body.className = mode;
+              document.querySelector(".workspace-split").classList.toggle("mod-root", center);
+              const leaf = document.querySelector(".workspace-leaf-content");
+              leaf.dataset.type = view;
+              leaf.focus();
+            }, { mode, center, view });
+            if (center) await page.keyboard.press("Tab");
+            else await editor.click();
+            const state = await editor.evaluate((el) => {
+              const frame = el.closest('[class~="tw-@container/chat-input"]');
+              const border = getComputedStyle(frame);
+              const expected = document.createElement("span");
+              expected.style.color = "var(--background-modifier-border-hover)";
+              frame.append(expected);
+              const match = border.borderTopColor === getComputedStyle(expected).color;
+              expected.remove();
+              return { match, focused: el.matches(":focus-visible"), outline: getComputedStyle(el).outlineColor };
+            });
+            const label = `${view}; ${mode}, center=${center}, pluginFirst=${pluginFirst}`;
+            check(state.focused, `Copilot editor did not receive focus; ${label}`);
+            check(state.outline === "rgba(0, 0, 0, 0)", `Copilot inner focus outline: ${state.outline}; ${label}`);
+            check(state.match, `Copilot outer focus border; ${label}`);
+            if (pluginFirst && view === "copilot-agent-chat-view") await preview(mode, center ? "chat-center" : "chat-sidebar");
+            scenarios++;
+          }
+        }
+      }
+    }
+
+    // Copilot measures a wrapper around each settings tab to decide which
+    // ones to move to the overflow menu. Its divider follows the whole list.
+    await page.setViewportSize({ width: 660, height: 124 });
+    await page.evaluate(() => {
+      const tabs = ["Basic", "BYOK", "Miyo", "Skills", "Connectors", "Commands", "Self-Host", "Advanced"];
+      document.body.innerHTML = `
+        <div class="tw-select-text" style="padding:24px 30px">
+          <div class="tw-mb-4 tw-text-base tw-font-semibold">Copilot settings</div>
+          <div class="tw-flex tw-flex-col">
+            <div role="tablist" class="tw-relative tw-flex tw-min-w-0">
+              ${tabs.map((label, i) => {
+                const id = label.toLowerCase().replace("-", "").replace("commands", "command");
+                return `<div class="tw-shrink-0"><div role="tab" id="tab-${id}" aria-controls="tabpanel-${id}" aria-selected="${i === 0}" tabindex="0"
+                  class="tw-relative tw-flex tw-flex-row tw-items-center tw-h-8 tw-px-2 tw-py-1 tw-gap-1.5 tw-overflow-hidden tw-whitespace-nowrap tw-text-sm tw-border tw-border-solid tw-border-border tw-rounded-b-[2px] tw-rounded-t-sm tw-bg-primary hover:tw-border-interactive-accent focus-visible:tw-outline-none focus-visible:tw-ring-1 focus-visible:tw-ring-ring ${i === 0 ? "!tw-bg-interactive-accent tw-text-on-accent" : ""}">
+                  <div class="tw-size-4 ${i === 0 ? "tw-max-w-[16px]" : "tw-max-w-0 tw-opacity-0"}">⚙</div><span class="tw-text-sm tw-font-medium">${label}</span>
+                </div></div>`;
+              }).join("")}
+            </div>
+            <div class="tw-w-full tw-border tw-border-solid"></div>
+          </div>
+        </div>
+        <div role="tab" id="tab-other" aria-selected="false" hidden></div>`;
+    });
+    for (const pluginFirst of [true, false]) {
+      if (!pluginFirst) await theme.evaluate((el, plugin) => el.after(plugin), plugin);
+      for (const mode of modes) {
+        await page.mouse.move(0, 0);
+        await page.evaluate((mode) => {
+          document.body.className = mode;
+          document.activeElement.blur();
+        }, mode);
+        const label = `${mode}; pluginFirst=${pluginFirst}`;
+        const background = (await style("body")).background;
+        const selected = page.locator("#tab-basic");
+        const divider = await page.locator('[role="tablist"] + div').evaluate((el) => getComputedStyle(el).borderTopColor);
+        const active = await selected.evaluate((el) => getComputedStyle(el).borderBottom);
+        check(active === "2px solid rgb(203, 76, 72)", `Copilot active tab indicator; ${label}`);
+        check(divider === (mode === "theme-light" ? "rgb(235, 235, 235)" : "rgb(55, 59, 62)"), `Copilot settings divider; ${label}`);
+        for (const selector of ["#tab-basic", "#tab-byok"]) {
+          const tab = await style(selector);
+          check(tab.background === "rgba(0, 0, 0, 0)" && contrast(tab.color, background) >= 4.5, `Copilot tab fill or contrast: ${selector}; ${label}`);
+        }
+        check((await style("#tab-other")).background === "rgba(0, 0, 0, 0)", `Copilot styles leaked to another tab; ${label}`);
+        if (pluginFirst) await preview(mode, "copilot-settings");
+        await page.locator("#tab-byok").hover();
+        check((await style("#tab-byok")).color === (await style("#tab-basic")).color, `Copilot tab hover; ${label}`);
+        await page.locator("#tab-byok").focus();
+        await page.keyboard.press("Shift+Tab");
+        check(await selected.evaluate((el) => el.matches(":focus-visible") && getComputedStyle(el).boxShadow.includes("rgb(203, 76, 72)")), `Copilot tab keyboard focus; ${label}`);
+        scenarios++;
+      }
+    }
   }
 } finally {
   await browser.close();

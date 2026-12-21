@@ -34,7 +34,7 @@ settings:
   -
     id: red-graphite-base-color
     title: Frame base
-    description: Base color for the dark title bar, ribbons, sidebars, menus, and global interface.
+    description: Base color for the dark loading screen, title bar, ribbons, sidebars, menus, and global interface.
     type: variable-themed-color
     format: hsl-split
     opacity: false
@@ -43,7 +43,7 @@ settings:
   -
     id: red-graphite-document-light-color
     title: Light document base
-    description: Base color for the flagship center, its tab rail and exposed window-control corners, and conventional Obsidian Light mode.
+    description: Base color for the light center and Obsidian Light mode, including New tab shortcuts and tab hover. After startup, the window controls follow the tab rail when the right sidebar is closed.
     type: variable-themed-color
     format: hsl-split
     opacity: false
@@ -637,6 +637,14 @@ settings:
     level: 3
     collapsed: true
   -
+    id: red-graphite-horizontal-rule-color
+    title: Rule color
+    description: Overrides the accent color for horizontal rules in Reading view and Live Preview. Reset to follow Obsidian’s current accent color.
+    type: variable-color
+    format: hex
+    opacity: false
+    default: '#cb4c48'
+  -
     id: red-graphite-horizontal-rule-width
     title: Thickness
     type: variable-number-slider
@@ -670,6 +678,7 @@ settings:
   -
     id: red-graphite-tab-indicator-color
     title: Active indicator color
+    description: Overrides the accent underline on active workspace tabs and Copilot settings tabs.
     type: variable-color
     format: hex
     opacity: false
@@ -677,6 +686,7 @@ settings:
   -
     id: red-graphite-tab-indicator-width
     title: Active indicator thickness
+    description: Sets the underline thickness for active workspace tabs and Copilot settings tabs.
     type: variable-number-slider
     default: 2
     min: 0

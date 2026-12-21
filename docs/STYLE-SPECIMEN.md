@@ -287,13 +287,19 @@ Use this standalone table to check the result. Tables inside list items are not 
 - [ ] Completed task text stays readable in the local document palette.
 - [ ] Quotes and callouts feel related but distinct.
 - [ ] Callout titles and icons retain their native hue, and the subtle tint fills the complete callout, including folded and nested cases.
-- [ ] Horizontal rules separate sections without becoming dominant.
+- [ ] In Reading view and Live Preview, the rule above Unordered lists follows Obsidian’s accent color.
+- [ ] Set **Layout and spacing → Horizontal rules → Rule color** to a different color. Change the native accent and confirm the rule keeps the override while H2 underlines use their own setting. Reset Rule color and confirm both views follow the new accent.
 - [ ] Table headers, rows, borders, and alignment remain readable.
 - [ ] Inline and fenced code belong to the document palette.
 - [ ] The active tab is immediately identifiable.
-- [ ] Hovering an inactive tab keeps its title readable and uses the local workspace palette.
+- [ ] Hovering an inactive tab reveals a distinct highlight with a readable title and close icon in both focused and unfocused windows.
+- [ ] On a new tab, the New note and Go to file shortcuts are readable at rest and on hover.
+- [ ] During Dark startup, the window controls and loading message blend into the graphite frame. After loading, toggle the right sidebar and check both corners.
+- [ ] On Windows and Linux, hovering over the window close button turns its X white on red. The other window buttons keep their usual colors.
 - [ ] With the right sidebar closed on macOS, its corner toggle matches the tab rail at rest and has a readable hover state; opening the sidebar restores the host palette.
 - [ ] With the left sidebar closed on macOS, the traffic-light corner blends into the tab rail while the vertical ribbon below stays graphite; opening the sidebar restores its graphite corner.
 - [ ] Moving a plugin view between the center and sidebar preserves usability.
+- [ ] Focus Copilot Chat and Quick Chat by clicking and tabbing into the input. Check that just the outer border changes, as in Claudian, and that it returns to normal on blur.
+- [ ] In Copilot settings, check the neutral divider, active underline and keyboard focus ring. Narrow the window and select a tab from the overflow menu. The underline should follow the selection.
 
 %% This comment should be hidden in reading view and visible in source mode. %%

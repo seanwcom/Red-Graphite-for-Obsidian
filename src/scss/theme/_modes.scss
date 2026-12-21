@@ -141,19 +141,16 @@ body.theme-dark:not(.red-graphite-dark-document)
 
 // Window controls and the status bar live outside .workspace. The macOS
 // sidebar toggle is fixed over the tab rail and also inherits the host palette.
-// Mirror the right dock for all three controls via :has().
-body.theme-dark:not(.red-graphite-dark-document):not(
-    :has(.workspace.is-right-sidedock-open)
-  )
-  .titlebar-button-container.mod-right,
-body.theme-dark:not(.red-graphite-dark-document):not(
-    :has(.workspace.is-right-sidedock-open)
-  )
-  .sidebar-toggle-button.mod-right,
-body.theme-dark:not(.red-graphite-dark-document):not(
-    :has(.workspace.is-right-sidedock-open)
-  )
-  .status-bar {
+// Only borrow the light palette once tabs exist and plugin startup is over.
+// An empty workspace also lacks the open-dock class during startup.
+body.theme-dark:not(.red-graphite-dark-document):has(
+    .app-container:not(.mod-starting) .workspace-split.mod-root .workspace-tabs
+  ):not(:has(.workspace.is-right-sidedock-open))
+  :is(
+    .titlebar-button-container.mod-right,
+    .sidebar-toggle-button.mod-right,
+    .status-bar
+  ) {
   color-scheme: light;
   --background-primary: hsl(
     var(--red-graphite-document-light-color-h),
@@ -185,34 +182,27 @@ body.theme-dark:not(.red-graphite-dark-document):not(
 
   background-color: var(--background-primary);
   color: var(--text-muted);
-}
 
-body.theme-dark:not(.red-graphite-dark-document):not(
-    :has(.workspace.is-right-sidedock-open)
-  )
-  .titlebar-button-container.mod-right,
-body.theme-dark:not(.red-graphite-dark-document):not(
-    :has(.workspace.is-right-sidedock-open)
-  )
-  .sidebar-toggle-button.mod-right {
-  // Obsidian assigns this variable on the toggle itself, including when the
-  // window is focused. Rebind it here so macOS uses the adjacent light rail.
-  --tab-container-background: var(--background-primary);
-  --background-primary: hsl(
-    var(--red-graphite-document-light-color-h),
-    var(--red-graphite-document-light-color-s),
-    calc(var(--red-graphite-document-light-color-l) - 4%)
-  );
-  --background-modifier-hover: hsl(
-    var(--red-graphite-document-light-color-h),
-    var(--red-graphite-document-light-color-s),
-    calc(var(--red-graphite-document-light-color-l) - 8%)
-  );
-  --background-modifier-active-hover: hsl(
-    var(--red-graphite-document-light-color-h),
-    var(--red-graphite-document-light-color-s),
-    calc(var(--red-graphite-document-light-color-l) - 11%)
-  );
+  // The top controls follow the rail. Obsidian assigns the tab background
+  // on the macOS toggle itself, so rebind it here even when focused.
+  &:not(.status-bar) {
+    --tab-container-background: var(--background-primary);
+    --background-primary: hsl(
+      var(--red-graphite-document-light-color-h),
+      var(--red-graphite-document-light-color-s),
+      calc(var(--red-graphite-document-light-color-l) - 4%)
+    );
+    --background-modifier-hover: hsl(
+      var(--red-graphite-document-light-color-h),
+      var(--red-graphite-document-light-color-s),
+      calc(var(--red-graphite-document-light-color-l) - 8%)
+    );
+    --background-modifier-active-hover: hsl(
+      var(--red-graphite-document-light-color-h),
+      var(--red-graphite-document-light-color-s),
+      calc(var(--red-graphite-document-light-color-l) - 11%)
+    );
+  }
 }
 
 body.theme-dark.red-graphite-dark-document

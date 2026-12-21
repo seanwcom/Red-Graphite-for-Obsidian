@@ -59,6 +59,7 @@ body {
   --red-graphite-document-margin-y: 36px;
   --red-graphite-mobile-margin-x: 24px;
   --red-graphite-mobile-margin-y: 8px;
+  --red-graphite-horizontal-rule-color: var(--interactive-accent);
   --red-graphite-horizontal-rule-width: 1px;
   --red-graphite-horizontal-rule-margin: 2.5em;
   --red-graphite-list-indent: 1.8em;
@@ -874,9 +875,9 @@ body.theme-dark:not(.red-graphite-dark-document) .workspace-split.mod-root .merm
   filter: none;
 }
 
-body.theme-dark:not(.red-graphite-dark-document):not(:has(.workspace.is-right-sidedock-open)) .titlebar-button-container.mod-right,
-body.theme-dark:not(.red-graphite-dark-document):not(:has(.workspace.is-right-sidedock-open)) .sidebar-toggle-button.mod-right,
-body.theme-dark:not(.red-graphite-dark-document):not(:has(.workspace.is-right-sidedock-open)) .status-bar {
+body.theme-dark:not(.red-graphite-dark-document):has(.app-container:not(.mod-starting) .workspace-split.mod-root .workspace-tabs):not(:has(.workspace.is-right-sidedock-open)) :is(.titlebar-button-container.mod-right,
+.sidebar-toggle-button.mod-right,
+.status-bar) {
   color-scheme: light;
   --background-primary: hsl(
     var(--red-graphite-document-light-color-h),
@@ -908,9 +909,9 @@ body.theme-dark:not(.red-graphite-dark-document):not(:has(.workspace.is-right-si
   background-color: var(--background-primary);
   color: var(--text-muted);
 }
-
-body.theme-dark:not(.red-graphite-dark-document):not(:has(.workspace.is-right-sidedock-open)) .titlebar-button-container.mod-right,
-body.theme-dark:not(.red-graphite-dark-document):not(:has(.workspace.is-right-sidedock-open)) .sidebar-toggle-button.mod-right {
+body.theme-dark:not(.red-graphite-dark-document):has(.app-container:not(.mod-starting) .workspace-split.mod-root .workspace-tabs):not(:has(.workspace.is-right-sidedock-open)) :is(.titlebar-button-container.mod-right,
+.sidebar-toggle-button.mod-right,
+.status-bar):not(.status-bar) {
   --tab-container-background: var(--background-primary);
   --background-primary: hsl(
     var(--red-graphite-document-light-color-h),
@@ -1195,6 +1196,26 @@ body {
   color: var(--text-normal);
 }
 
+.workspace-split.mod-root .empty-state {
+  --hotkey-background: var(--background-modifier-active-hover);
+}
+
+.workspace-split.mod-root .workspace-tab-header-container .workspace-tab-header:not(.is-active) {
+  --background-modifier-hover: var(--background-modifier-active-hover);
+  --tab-inner-background-hover: var(--background-modifier-hover);
+}
+@media (hover: hover) {
+  .workspace-split.mod-root .workspace-tab-header-container .workspace-tab-header:not(.is-active):hover {
+    --tab-text-color: var(--text-normal);
+    --tab-text-color-focused: var(--text-normal);
+  }
+}
+
+@media (hover: hover) {
+  :is(.mod-windows, .mod-linux) .titlebar-button.mod-close:hover {
+    color: var(--text-on-accent);
+  }
+}
 .workspace-tab-header.is-active {
   --icon-color: var(--interactive-accent);
 }
@@ -1246,6 +1267,11 @@ body:not(.is-phone) .community-item.is-selected .flair {
 .markdown-rendered h6,
 .markdown-source-view.mod-cm6 .cm-header-6 {
   color: var(--text-muted);
+}
+
+.markdown-rendered hr,
+.markdown-source-view.mod-cm6 hr {
+  --hr-color: var(--red-graphite-horizontal-rule-color);
 }
 
 .markdown-rendered hr {
@@ -1513,35 +1539,46 @@ body.theme-dark:not(.red-graphite-dark-document) .workspace-split.mod-root .work
 }
 
 /*
- * Copilot 3.3.3
+ * Copilot 4.2.0 (settings, Chat and Quick Chat), 3.3.3 (legacy chat)
  *
- * Its settings tabs are custom role=tab elements rather than Obsidian tabs.
- * The component emits a standalone border with no color, causing it to inherit
- * bright text color. Use the semantic divider token and reduce inactive tab
- * contrast; Copilot's selected tab continues to own the accent treatment. Its
- * chat editor adds an accent focus frame inside its already-bordered composer,
- * which is too strong beside the graphite host.
+ * Copilot measures individual tab wrappers for its overflow menu. The old
+ * direct-child selector missed the divider, which inherited the text color,
+ * and the body-wide selector affected unrelated tabs. Match the settings
+ * row by its Basic tab and adjacent divider. Keep measured widths intact.
  *
  * Source: github.com/logancyang/obsidian-copilot
  */
-body:has(#tab-basic) [role=tab][id^=tab-]:not([aria-selected=true]) {
-  background-color: var(--background-secondary);
-  border-color: var(--background-modifier-border);
+div:has(+ .tw-w-full.tw-border.tw-border-solid):has([role=tab][id=tab-basic]) [role=tab][id^=tab-] {
+  background-color: transparent;
+  border-color: transparent;
+  border-radius: 0;
   color: var(--text-muted);
 }
-
-body:has(#tab-basic) [role=tab][id^=tab-]:not([aria-selected=true]):hover {
-  background-color: var(--background-modifier-hover);
-  border-color: var(--background-modifier-border-hover);
+div:has(+ .tw-w-full.tw-border.tw-border-solid):has([role=tab][id=tab-basic]) [role=tab][id^=tab-]:is(:hover, :focus-visible, [aria-selected=true]) {
   color: var(--text-normal);
 }
-
-body:has(#tab-basic) div:has(> [role=tab]) + .tw-w-full.tw-border.tw-border-solid {
+div:has(+ .tw-w-full.tw-border.tw-border-solid):has([role=tab][id=tab-basic]) [role=tab][id^=tab-][aria-selected=true] {
+  --interactive-accent: transparent;
+  --tw-ring-color: var(--color-accent);
+  border-block-end: var(--red-graphite-tab-indicator-width) solid var(--red-graphite-tab-indicator-color);
+}
+div:has(+ .tw-w-full.tw-border.tw-border-solid):has([role=tab][id=tab-basic]) + .tw-w-full.tw-border.tw-border-solid {
+  border-width: 1px 0 0;
   border-color: var(--background-modifier-border);
 }
 
-body .workspace-leaf-content [aria-label="Chat input"],
-body .workspace-leaf-content div.tw-relative:has(> [aria-label="Chat input"]) {
+.workspace-leaf-content:is([data-type=copilot-chat-view],
+[data-type=copilot-agent-chat-view]) [class~="tw-@container/chat-input"]:focus-within {
+  border-color: var(--background-modifier-border-hover);
+}
+.workspace-leaf-content:is([data-type=copilot-chat-view],
+[data-type=copilot-agent-chat-view]) [class~="tw-@container/chat-input"]:focus-within [data-lexical-editor=true]:focus-visible {
+  outline-color: transparent;
+}
+.workspace-leaf-content:is([data-type=copilot-chat-view],
+[data-type=copilot-agent-chat-view]) [aria-label="Chat input"],
+.workspace-leaf-content:is([data-type=copilot-chat-view],
+[data-type=copilot-agent-chat-view]) div.tw-relative:has(> [aria-label="Chat input"]) {
   border-color: transparent;
   box-shadow: none;
   outline: none;
@@ -1686,7 +1723,7 @@ settings:
   -
     id: red-graphite-base-color
     title: Frame base
-    description: Base color for the dark title bar, ribbons, sidebars, menus, and global interface.
+    description: Base color for the dark loading screen, title bar, ribbons, sidebars, menus, and global interface.
     type: variable-themed-color
     format: hsl-split
     opacity: false
@@ -1695,7 +1732,7 @@ settings:
   -
     id: red-graphite-document-light-color
     title: Light document base
-    description: Base color for the flagship center, its tab rail and exposed window-control corners, and conventional Obsidian Light mode.
+    description: Base color for the light center and Obsidian Light mode, including New tab shortcuts and tab hover. After startup, the window controls follow the tab rail when the right sidebar is closed.
     type: variable-themed-color
     format: hsl-split
     opacity: false
@@ -2289,6 +2326,14 @@ settings:
     level: 3
     collapsed: true
   -
+    id: red-graphite-horizontal-rule-color
+    title: Rule color
+    description: Overrides the accent color for horizontal rules in Reading view and Live Preview. Reset to follow Obsidian’s current accent color.
+    type: variable-color
+    format: hex
+    opacity: false
+    default: '#cb4c48'
+  -
     id: red-graphite-horizontal-rule-width
     title: Thickness
     type: variable-number-slider
@@ -2322,6 +2367,7 @@ settings:
   -
     id: red-graphite-tab-indicator-color
     title: Active indicator color
+    description: Overrides the accent underline on active workspace tabs and Copilot settings tabs.
     type: variable-color
     format: hex
     opacity: false
@@ -2329,6 +2375,7 @@ settings:
   -
     id: red-graphite-tab-indicator-width
     title: Active indicator thickness
+    description: Sets the underline thickness for active workspace tabs and Copilot settings tabs.
     type: variable-number-slider
     default: 2
     min: 0
