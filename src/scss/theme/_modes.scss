@@ -93,6 +93,16 @@ body.theme-dark:not(.red-graphite-dark-document)
   // host. Recompute them from the light document's own foreground.
   --indentation-guide-color: color-mix(in srgb, var(--text-normal) 16%, transparent);
   --indentation-guide-color-active: color-mix(in srgb, var(--text-normal) 40%, transparent);
+
+  // Obsidian 1.15 resolves the diagram palette on the dark host. Bind the
+  // SVG labels, surfaces and connectors to the local light document.
+  --mermaid-background: var(--background-primary);
+  --mermaid-text-color: var(--text-normal);
+  --mermaid-muted-color: var(--text-muted);
+  --mermaid-line-color: var(--text-normal);
+  --mermaid-surface: var(--background-secondary);
+  --mermaid-surface-alt: var(--background-primary-alt);
+  --mermaid-border-color: var(--background-modifier-border-hover);
 }
 
 // The graph canvas reads these semantic colors from body, rather than its
@@ -134,7 +144,7 @@ body.theme-dark:not(.red-graphite-dark-document)
   --file-header-border: 0;
 }
 
-// Obsidian inverts Mermaid SVGs for every dark-mode body. The flagship
+// Older Obsidian versions invert Mermaid SVGs for every dark-mode body. The flagship
 // configuration has a light root document, so restore Mermaid's light SVG
 // rendering there while keeping inversion for an opted-in dark document.
 body.theme-dark:not(.red-graphite-dark-document)

@@ -161,13 +161,13 @@ Only add compatibility CSS when a failure prevents reading or operating the plug
 | Hover Editor | 0.11.31 | Pending | Pending | Pin the pier preview, follow the dune link and move the floating editor over a sidebar. |
 | Metadata Menu | 0.8.12 | Pending | Pending | Check four field types in the modal and at the cursor. Verify changes in the Dataview table. |
 | Style Settings | 1.0.9 | N/A | N/A | Control schema, group hierarchy, and section-reset palette previews verified |
-| Dataview | 0.5.68 | Pending | Pending | Release tag 0.5.70. Verify issue #39 inline fields. |
+| Dataview | 0.5.68 | Pending | Pending | Release tag 0.5.70. Inline field contrast passed in Chromium. Confirm the generated fields in Obsidian. |
 | Calendar | 1.5.10 | Pending | Pending | Check the month grid and day markers. The older Sources checks applied to calendar-beta. |
 | Kanban | 2.0.51 | Pending | Pending | Check boards, cards, menus and drag targets. |
 | Templater | 2.27.0 | Pending | N/A | QA template fixture and command-picker pass pending. |
 | Tasks | 8.7.0 | Pending | N/A | QA query, task-state, and error pass pending. |
 | Checklist | 3.1.0 | Pending | Pending | Issue #15 historical sidebar task view. |
-| Various Complements | 12.0.0 | Pending | N/A | Verify issue #38 suggestion details. |
+| Various Complements | 12.0.0 | Pending | N/A | Confirm descriptions and icons while moving the selection between suggestions, including unresolved links. |
 | Daily Stats | 1.0.4 | Pending | Pending | Issue #35 historical status-bar and right-sidebar view. |
 | Copilot | 4.2.0 | Pending | Pending | Issue #33 historical UI-only test. Chat focus and settings tabs passed in isolated fixtures. Never add provider credentials. |
 | Claudian | 2.3.62 | Pending | Pending | Input focus CSS inspected for comparison. Light-center logo exception originally tested with 2.0.24. |
@@ -179,11 +179,15 @@ Start at `QA/Plugin Test Index.md` in the test vault. [`PLUGIN-QA.md`](./PLUGIN-
 
 ## Reported regressions
 
-- [ ] #32: iOS left drawer uses the graphite host background.
-- [ ] #38: Various Complements subtitle and icon have usable contrast.
-- [x] #39: Dataview inline-field variables resolve to readable text/background pairs in compiled CSS; live plugin verification remains pending.
-- [x] #41: `--menu-background` is defined for both host and local palettes; live Bases verification remains pending.
-- [x] #42: property pills and metadata input variables have accessible host values; live sidebar verification remains pending.
+The 2026-12-21 review covers the seven open reports. Chromium passed 93 scenarios against each of the installed 1.15.1 and older reference stylesheets. These are isolated browser checks. The plugin matrix and physical device checklist track native acceptance separately.
+
+- [x] #30 — H2 text-to-rule spacing can reach zero. For standalone rules, adjust **Horizontal rules → Vertical margin** in Reading view. The new **Mermaid diagrams → Diagram scale** setting enlarges labels with their nodes. An isolated test with Pele 1.13.0 and Style Settings 1.0.9 verified 1×, 1.5× and reset in both views and all three appearances. The flagship light page also needed local diagram colors for the connectors.
+- [ ] #32 — The simulated left drawer and its bottom fade stayed graphite at 390 and 844 pixels in both Dark appearances. Conventional Light intentionally has a light drawer. Verify the bottom third of the drawer on a physical iPhone with the flagship Dark setting.
+- [x] #38 — Various Complements 12.0.0 used muted descriptions and gray SVG icons on a red selection. Before the fix, description contrast was 2.13:1 in Dark and 1.38:1 in Light. Check the new selection and unresolved suggestions with both stylesheet orders. The fixture requires at least 4.5:1 for subtitles and 3:1 for icons.
+- [x] #39 — Dataview inline field keys and values passed contrast checks in all appearances with both stylesheet orders.
+- [x] #40 — Markdown rules follow the current accent. Reading view and Live Preview passed the accent, override and reset checks.
+- [x] #41 — The Bases view menu fixture passed contrast checks for ordinary and selected entries, including conventional Light.
+- [x] #42 — The Properties sidebar alias pill passed text contrast checks in all three appearances.
 
 Do not close or comment on public issues as part of QA without separate authorization.
 

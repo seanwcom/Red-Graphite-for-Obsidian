@@ -1,0 +1,37 @@
+// Various Complements 12.0.0 (issue #38). The plugin's muted description
+// and fixed gray SVG icons disappear on the accent selection. Its popup is
+// mounted on the host, even when editing a light document in a dark frame.
+.suggestion-item.various-complements__suggestion-item {
+  &.is-selected {
+    background-color: var(--background-modifier-active-hover);
+    box-shadow: inset 3px 0 var(--interactive-accent);
+    color: var(--text-normal);
+
+    &:dir(rtl) {
+      box-shadow: inset -3px 0 var(--interactive-accent);
+    }
+
+    .suggestion-highlight {
+      color: inherit;
+    }
+  }
+
+  // The plugin dims both the unresolved row and its icon.
+  &.various-complements__suggestion-item__phantom {
+    font-style: italic;
+    opacity: 1;
+
+    &::before {
+      opacity: 1;
+    }
+  }
+
+  &::before,
+  .various-complements__suggestion-item__content__alias::before {
+    filter: invert(0.32);
+
+    .theme-dark & {
+      filter: invert(0.75);
+    }
+  }
+}

@@ -3,12 +3,13 @@ import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { compileTheme } from "./build.mjs";
+import { checkReportedIssues } from "./qa-reported-issues.mjs";
 
 // Optional browser QA against an actual Obsidian stylesheet. Supply an existing
 // Playwright installation and browser to avoid changing the build dependencies.
-const [appCssPath, playwrightPath, executablePath, screenshotDirectory, copilotCssPath, omnisearchCssPath] = process.argv.slice(2);
+const [appCssPath, playwrightPath, executablePath, screenshotDirectory, copilotCssPath, omnisearchCssPath, pluginsPath] = process.argv.slice(2);
 if (!appCssPath) {
-  throw new Error("Usage: node scripts/qa-appearance.mjs <app.css> [Playwright module] [Chromium executable] [screenshot directory] [Copilot styles.css] [Omnisearch styles.css]");
+  throw new Error("Usage: node scripts/qa-appearance.mjs <app.css> [Playwright module] [Chromium executable] [screenshot directory] [Copilot styles.css] [Omnisearch styles.css] [plugins directory]");
 }
 const appCss = await readFile(resolve(appCssPath), "utf8");
 const modes = ["theme-dark", "theme-dark red-graphite-dark-document", "theme-light"];
@@ -335,6 +336,7 @@ try {
       scenarios++;
     }
   }
+  scenarios += await checkReportedIssues({ page, theme, modes, style, contrast, channels, check, preview, pluginsPath });
   if (omnisearchCssPath) {
     const plugin = await page.addStyleTag({ content: await readFile(resolve(omnisearchCssPath), "utf8") });
     await page.setViewportSize({ width: 760, height: 360 });

@@ -495,6 +495,7 @@ settings:
   -
     id: red-graphite-h2-rule-gap
     title: H2 text-to-rule spacing
+    description: Reduce the gap between the H2 text and its underline. For a standalone horizontal rule, use Layout and spacing → Horizontal rules.
     type: variable-number-slider
     default: 0.25
     min: 0
@@ -957,6 +958,21 @@ settings:
     max: 24
     step: 1
     format: px
+  -
+    id: red-graphite-mermaid
+    title: Mermaid diagrams
+    type: heading
+    level: 3
+    collapsed: true
+  -
+    id: red-graphite-mermaid-scale
+    title: Diagram scale
+    description: Enlarge labels and shapes together without changing the note font. A value of 1 uses the original size.
+    type: variable-number-slider
+    default: 1
+    min: 0.75
+    max: 2
+    step: 0.05
   -
     id: red-graphite-tables
     title: Tables

@@ -208,7 +208,7 @@ Long lines should scroll or wrap according to Obsidian's normal behavior.
 
 ## Mermaid diagrams
 
-The diagram should stay readable on the light central workspace in flagship Dark mode and in the conventional Light appearance. Check it again with the dark central workspace enabled.
+Check the labels, arrows and node borders against the page in all three appearances. In **Style Settings → Red Graphite → Markdown and content → Mermaid diagrams**, set **Diagram scale** to 1.5 and then reset it. The text in this paragraph should stay the same size.
 
 ```mermaid
 flowchart LR
@@ -291,6 +291,7 @@ Use this standalone table to check the result. Tables inside list items are not 
 - [ ] In Reading view and Live Preview, the rule above Unordered lists follows Obsidian’s accent color.
 - [ ] Set **Layout and spacing → Horizontal rules → Rule color** to a different color. Change the native accent and confirm the rule keeps the override while H2 underlines use their own setting. Reset Rule color and confirm both views follow the new accent.
 - [ ] Table headers, rows, borders, and alignment remain readable.
+- [ ] Mermaid labels and connectors remain visible at the default size and when enlarged. Check the edges in a narrow pane in both Reading view and Live Preview.
 - [ ] Inline and fenced code belong to the document palette.
 - [ ] The active tab is immediately identifiable.
 - [ ] Hovering an inactive tab reveals a distinct highlight with a readable title and close icon in both focused and unfocused windows.

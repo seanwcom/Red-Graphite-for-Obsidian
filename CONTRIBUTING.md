@@ -94,4 +94,11 @@ Add a fourth argument for a directory of screenshots. The browser renders an iso
 
 For the Copilot 4.2.0 chat focus and settings tab checks, pass its installed `styles.css` as the fifth argument. The fixture exercises both stylesheet load orders without starting a chat or loading plugin code.
 
+The sixth argument accepts Omnisearch’s stylesheet. The seventh points to the test vault’s plugin directory for Dataview and Various Complements. These checks use CSS only. The core checks cover the Properties sidebar, Bases menu, H2 spacing, Mermaid scale and phone drawer colors even when you omit the plugin paths.
+
+```powershell
+$plugins = '../obsidian-notebooks/red-graphite-test-vault/.obsidian/plugins'
+npm run qa:appearance -- "path/to/app.css" "path/to/playwright/index.mjs" "path/to/chrome.exe" "path/to/screenshots" "$plugins/copilot/styles.css" "$plugins/omnisearch/styles.css" "$plugins"
+```
+
 Do not tag or publish a release, or modify public issues, as part of an ordinary contribution. Follow [`docs/RELEASING.md`](./docs/RELEASING.md) only after explicit approval.

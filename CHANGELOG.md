@@ -37,6 +37,8 @@ Red Graphite's primary appearance has moved from Obsidian Light to Obsidian Dark
 - Copilot settings tabs now use a neutral divider and the workspace tab underline for selection. Fixed a styling conflict that could affect unrelated tabs while Copilot settings were open.
 - Selected Omnisearch results now use a neutral background with a slim accent stripe so excerpts, paths and match counts remain legible.
 - Restored visible indentation guides in the light document inside Obsidian Dark, including the stronger guide for the active editor level.
+- Improved Various Complements suggestion contrast for descriptions, icons and unresolved links. The current row uses a neutral fill and a slim accent stripe.
+- Restored readable Mermaid connectors on the light document in Obsidian 1.15. Enlarge labels and shapes together under **Style Settings → Red Graphite → Markdown and content → Mermaid diagrams → Diagram scale**.
 
 ### Compatibility
 

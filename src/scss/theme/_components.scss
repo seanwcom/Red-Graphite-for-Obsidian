@@ -178,6 +178,18 @@ body:not(.is-phone) .community-item.is-selected .flair {
   margin-block: var(--red-graphite-horizontal-rule-margin);
 }
 
+// Scale measured labels with their nodes. Obsidian caps SVGs at 100%
+// inline, so let a zoomed diagram scroll inside its own block on narrow
+// panes. Older engines without calc-size retain the native fit-to-width cap.
+.mermaid {
+  overflow-x: auto;
+
+  > svg {
+    zoom: var(--red-graphite-mermaid-scale);
+    min-width: calc-size(max-content, min(size, 100% * var(--red-graphite-mermaid-scale)));
+  }
+}
+
 .workspace-split.mod-root .workspace-tab-header.is-active {
   background-color: var(--tab-background-active);
   box-shadow:

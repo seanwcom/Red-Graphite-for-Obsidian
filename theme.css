@@ -62,6 +62,7 @@ body {
   --red-graphite-horizontal-rule-color: var(--interactive-accent);
   --red-graphite-horizontal-rule-width: 1px;
   --red-graphite-horizontal-rule-margin: 2.5em;
+  --red-graphite-mermaid-scale: 1;
   --red-graphite-list-indent: 1.8em;
   --red-graphite-list-indent-editing: 1.4em;
   --red-graphite-list-spacing: 0.15em;
@@ -837,6 +838,13 @@ body.theme-dark:not(.red-graphite-dark-document) .workspace-split.mod-root .work
   --graph-text: var(--text-normal);
   --indentation-guide-color: color-mix(in srgb, var(--text-normal) 16%, transparent);
   --indentation-guide-color-active: color-mix(in srgb, var(--text-normal) 40%, transparent);
+  --mermaid-background: var(--background-primary);
+  --mermaid-text-color: var(--text-normal);
+  --mermaid-muted-color: var(--text-muted);
+  --mermaid-line-color: var(--text-normal);
+  --mermaid-surface: var(--background-secondary);
+  --mermaid-surface-alt: var(--background-primary-alt);
+  --mermaid-border-color: var(--background-modifier-border-hover);
 }
 
 body.theme-dark:not(.red-graphite-dark-document) {
@@ -1280,6 +1288,14 @@ body:not(.is-phone) .community-item.is-selected .flair {
   margin-block: var(--red-graphite-horizontal-rule-margin);
 }
 
+.mermaid {
+  overflow-x: auto;
+}
+.mermaid > svg {
+  zoom: var(--red-graphite-mermaid-scale);
+  min-width: calc-size(max-content, min(size, 100% * var(--red-graphite-mermaid-scale)));
+}
+
 .workspace-split.mod-root .workspace-tab-header.is-active {
   background-color: var(--tab-background-active);
   box-shadow: inset 0 calc(-1 * var(--red-graphite-tab-indicator-width)) 0 var(--red-graphite-tab-indicator-color);
@@ -1705,6 +1721,33 @@ div:has(+ .tw-w-full.tw-border.tw-border-solid):has([role=tab][id=tab-basic]) + 
 }
 .style-settings-heading[data-id=red-graphite] + .style-settings-container .pickr .pcr-button::after {
   box-shadow: inset 0 0 0 var(--red-graphite-style-settings-swatch-border-width) var(--background-modifier-border-hover);
+}
+
+.suggestion-item.various-complements__suggestion-item.is-selected {
+  background-color: var(--background-modifier-active-hover);
+  box-shadow: inset 3px 0 var(--interactive-accent);
+  color: var(--text-normal);
+}
+.suggestion-item.various-complements__suggestion-item.is-selected:dir(rtl) {
+  box-shadow: inset -3px 0 var(--interactive-accent);
+}
+.suggestion-item.various-complements__suggestion-item.is-selected .suggestion-highlight {
+  color: inherit;
+}
+.suggestion-item.various-complements__suggestion-item.various-complements__suggestion-item__phantom {
+  font-style: italic;
+  opacity: 1;
+}
+.suggestion-item.various-complements__suggestion-item.various-complements__suggestion-item__phantom::before {
+  opacity: 1;
+}
+.suggestion-item.various-complements__suggestion-item::before,
+.suggestion-item.various-complements__suggestion-item .various-complements__suggestion-item__content__alias::before {
+  filter: invert(0.32);
+}
+.theme-dark .suggestion-item.various-complements__suggestion-item::before,
+.theme-dark .suggestion-item.various-complements__suggestion-item .various-complements__suggestion-item__content__alias::before {
+  filter: invert(0.75);
 }
 
 /* @settings
@@ -2204,6 +2247,7 @@ settings:
   -
     id: red-graphite-h2-rule-gap
     title: H2 text-to-rule spacing
+    description: Reduce the gap between the H2 text and its underline. For a standalone horizontal rule, use Layout and spacing → Horizontal rules.
     type: variable-number-slider
     default: 0.25
     min: 0
@@ -2666,6 +2710,21 @@ settings:
     max: 24
     step: 1
     format: px
+  -
+    id: red-graphite-mermaid
+    title: Mermaid diagrams
+    type: heading
+    level: 3
+    collapsed: true
+  -
+    id: red-graphite-mermaid-scale
+    title: Diagram scale
+    description: Enlarge labels and shapes together without changing the note font. A value of 1 uses the original size.
+    type: variable-number-slider
+    default: 1
+    min: 0.75
+    max: 2
+    step: 0.05
   -
     id: red-graphite-tables
     title: Tables
